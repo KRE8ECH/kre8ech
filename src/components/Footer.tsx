@@ -168,11 +168,19 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
           <p>© {new Date().getFullYear()} KRE8ECH. All rights reserved. Built for school innovators.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1.5 text-gray-400">
               Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for curious student minds
             </span>
-            <Link href="/about" className="hover:underline">Privacy & Terms</Link>
+            <Link href="/privacy-policy" className="hover:text-[#F6C900] hover:underline transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[#F6C900] hover:underline transition-colors">
+              Terms
+            </Link>
+            <Link href="/refund-policy" className="hover:text-[#F6C900] hover:underline transition-colors">
+              Refund Policy
+            </Link>
           </div>
         </div>
       </div>

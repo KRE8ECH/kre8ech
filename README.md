@@ -77,7 +77,7 @@ Student submissions from `/register`, `/register/hackready`, and `/contact` auto
 `/login`, `/register`, and `/register/hackready` support Google Identity Services (`src/lib/googleAuth.ts`):
 
 1. Open [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) and create an **OAuth 2.0 Client ID** (**Web application**).
-2. Add **`https://kre8ech.pages.dev`** (and `http://localhost:3000` for local testing) under **Authorized JavaScript origins**.
+2. Add **`https://kre8ech.online`** (and `https://kre8ech.pages.dev` / `http://localhost:3000` if needed) under **Authorized JavaScript origins**.
 3. Set **`NEXT_PUBLIC_GOOGLE_CLIENT_ID`** in **Cloudflare Pages → Settings → Environment variables** (and `.env.local`) and redeploy.
 
 ---
@@ -86,6 +86,14 @@ Student submissions from `/register`, `/register/hackready`, and `/contact` auto
 
 Page views and key conversion events (`generate_lead`, `contact_enquiry`, `login`, `whatsapp_click`, `forge_3d_mode`) are tracked via `src/lib/analytics.ts` and `src/components/analytics/GoogleAnalytics.tsx`:
 
-1. Create a Google Analytics 4 property & **Web data stream** for `https://kre8ech.pages.dev` at [analytics.google.com](https://analytics.google.com).
+1. Create a Google Analytics 4 property & **Web data stream** for `https://kre8ech.online` at [analytics.google.com](https://analytics.google.com).
 2. Copy your **Measurement ID** (`G-XXXXXXXXXX`).
 3. Set **`NEXT_PUBLIC_GA_MEASUREMENT_ID`** in **Cloudflare Pages → Settings → Environment variables** (or update `DEFAULT_GA_MEASUREMENT_ID` in `src/lib/analytics.ts`) and redeploy.
+
+---
+
+## 🔍 SEO & Compliance Pages
+
+- **Canonical Domain:** `https://kre8ech.online` (`src/lib/siteConfig.ts`, `src/lib/seo.ts`)
+- **Automated Static SEO Assets:** `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, OpenGraph/Twitter meta tags, and Schema.org JSON-LD (`EducationalOrganization`, `WebSite`, `Course`).
+- **Compliance & Payment Gateway Readiness:** `/privacy-policy`, `/terms`, and `/refund-policy`.

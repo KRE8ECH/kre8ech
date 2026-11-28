@@ -5,30 +5,80 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import StructuredData from "@/components/seo/StructuredData";
 import { getGaMeasurementId } from "@/lib/analytics";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL
+} from "@/lib/siteConfig";
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#F6C900",
 };
 
 export const metadata: Metadata = {
-  title: "KRE8ECH — Learn • Build • Innovate | Student Technology & Builder Initiative",
-  description:
-    "Helping school students transition from technology consumers to technology creators through the Four-Week Builder Program, practical AI and coding projects, and offline hackathons.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     "KRE8ECH",
-    "Student Technology",
+    "kre8ech.online",
+    "Student Technology India",
     "Four-Week Builder Program",
+    "Hackready Workshop",
     "School Hackathon",
-    "Learn to Code",
+    "Learn Coding & AI Class 9",
     "AI for School Students",
-    "Project Building",
-    "Student Innovation"
+    "Student Innovation & Prototyping",
   ],
-  authors: [{ name: "KRE8ECH Team" }],
+  authors: [{ name: "KRE8ECH Team", url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        alt: "KRE8ECH — Learn • Build • Innovate",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: "/images/kre8ech-logo-mark.png",
+    apple: "/images/kre8ech-logo-mark.png",
   },
 };
 
@@ -60,6 +110,7 @@ export default function RootLayout({
         </head>
       )}
       <body className="min-h-screen flex flex-col bg-white text-[#202124] font-sans antialiased selection:bg-[#F6C900] selection:text-[#202124]">
+        <StructuredData />
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

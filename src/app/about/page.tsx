@@ -18,6 +18,15 @@ import {
   LightbulbSticker
 } from "@/components/stickers/TechStickers";
 import { AboutStoryIllustration2D } from "@/components/illustrations/CapablStyle2DIllustrations";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata = buildPageMetadata({
+  title: "About KRE8ECH — Student Coding, AI & Builder Initiative",
+  description:
+    "Discover why we started KRE8ECH to help school students transition from passive tech users to confident creators building AI apps, websites, and hackathon MVPs.",
+  path: "/about",
+  keywords: ["About KRE8ECH", "Student Innovation Initiative India"]
+});
 
 export default function AboutPage() {
   return (

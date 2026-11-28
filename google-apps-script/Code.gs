@@ -1,7 +1,7 @@
 /**
  * KRE8ECH — Google Sheets Auto-Sync Web App
  *
- * Automatically appends registrations and enquiries from kre8ech.pages.dev
+ * Automatically appends registrations and enquiries from kre8ech.online
  * into separate tabs inside one Google Spreadsheet (exportable as .xlsx).
  *
  * Deployment steps:
