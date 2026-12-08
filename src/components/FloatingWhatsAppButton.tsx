@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 
 export function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
@@ -19,10 +20,15 @@ export function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) 
 }
 
 export default function FloatingWhatsAppButton() {
+  const pathname = usePathname();
+  const isMobileCodeLab = pathname?.startsWith("/codelab");
   const whatsappUrl = "https://wa.me/919875721958?text=Hi%20KRE8ECH,%20I%20have%20a%20question%20about%20your%20programs!";
 
   return (
-    <aside aria-label="WhatsApp Support" className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50">
+    <aside
+      aria-label="WhatsApp Support"
+      className={`${isMobileCodeLab ? "hidden lg:block" : ""} fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50`}
+    >
       <a
         href={whatsappUrl}
         target="_blank"

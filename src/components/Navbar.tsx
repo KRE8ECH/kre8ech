@@ -12,6 +12,7 @@ const navLinks = [
   { name: "Mission", href: "/mission" },
   { name: "Experience", href: "/experience" },
   { name: "Builder Program", href: "/builder-program" },
+  { name: "CodeLab", href: "/codelab" },
   { name: "Projects", href: "/projects" },
   { name: "Achievements", href: "/achievements" },
   { name: "Hackathons", href: "/hackathons" },
@@ -83,7 +84,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav Links (Clean, modern typography like Capabl - airy, no cluttered gray pill) */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((link) => {
               const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
               return (
