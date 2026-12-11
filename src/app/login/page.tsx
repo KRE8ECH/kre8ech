@@ -11,17 +11,20 @@ import {
 } from "@/lib/storage";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { GoogleUserProfile } from "@/lib/googleAuth";
+import { createStudentServerSession } from "@/lib/certificatesApi";
 import { trackEvent } from "@/lib/analytics";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const createSessionFromEmail = (
     targetEmail: string,
     provider: "google" | "email",
-    googleProfile?: GoogleUserProfile
+    googleProfile?: GoogleUserProfile,
+    serverStudentId?: string
   ) => {
     const cleanEmail = targetEmail.trim();
     const normalized = cleanEmail.toLowerCase();
@@ -37,6 +40,7 @@ export default function LoginPage() {
       setStudentSession({
         fullName: generalMatch.fullName,
         email: generalMatch.email,
+        studentId: serverStudentId,
         schoolCollege: generalMatch.schoolCollege,
         classYear: generalMatch.classYear,
         city: generalMatch.city,
@@ -50,6 +54,7 @@ export default function LoginPage() {
       setStudentSession({
         fullName: hackreadyMatch.fullName,
         email: hackreadyMatch.email,
+        studentId: serverStudentId,
         schoolCollege: `${hackreadyMatch.branch} (${hackreadyMatch.semester})`,
         classYear: hackreadyMatch.semester,
         city: hackreadyMatch.collegeName || "College Campus",
@@ -63,6 +68,7 @@ export default function LoginPage() {
         fullName:
           googleProfile?.name || cleanEmail.split("@")[0].replace(/[._]/g, " "),
         email: cleanEmail,
+        studentId: serverStudentId,
         schoolCollege: "KRE8ECH Student Member",
         classYear: "Builder Cohort",
         city: "India",
@@ -87,9 +93,24 @@ export default function LoginPage() {
     createSessionFromEmail(email, "email");
   };
 
-  const handleGoogleSuccess = (profile: GoogleUserProfile) => {
+  const handleGoogleSuccess = async (profile: GoogleUserProfile) => {
     setError("");
-    createSessionFromEmail(profile.email, "google", profile);
+    setGoogleSubmitting(true);
+    let resolvedStudentId: string | undefined;
+    if (profile.accessToken) {
+      try {
+        const stu = await createStudentServerSession({
+          googleAccessToken: profile.accessToken,
+          full_name: profile.name,
+          autoCreateIfMissing: true
+        });
+        resolvedStudentId = stu.student_id;
+      } catch {
+        // Offline preview fallback: student can re-verify Google session inside Dashboard
+      }
+    }
+    setGoogleSubmitting(false);
+    createSessionFromEmail(profile.email, "google", profile, resolvedStudentId);
   };
 
   const handleQuickDemo = () => {
@@ -160,11 +181,16 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] text-[#202124] font-black text-sm shadow-xs transition-all"
+            disabled={googleSubmitting}
+            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] disabled:opacity-60 text-[#202124] font-black text-sm shadow-xs transition-all"
           >
             <span>Log In to Dashboard</span>
             <ArrowRight className="w-4 h-4" />
           </button>
+          <p className="text-[11px] text-gray-500 text-center">
+            Note: Viewing and downloading official certificates requires{" "}
+            <span className="font-bold text-[#202124]">Sign in with Google</span> verification.
+          </p>
         </form>
 
         <div className="pt-2 border-t border-gray-100 space-y-3 text-center">

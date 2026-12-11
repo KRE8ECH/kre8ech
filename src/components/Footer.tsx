@@ -161,6 +161,11 @@ export default function Footer() {
                   Student Portal Login
                 </Link>
               </li>
+              <li>
+                <Link href="/verify-certificate" className="hover:text-[#F6C900] transition-colors">
+                  Verify Certificate
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

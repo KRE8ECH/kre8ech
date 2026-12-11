@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { registerStudent, setStudentSession } from "@/lib/storage";
 import { syncToGoogleSheet, SheetsSyncResult } from "@/lib/sheetsSync";
+import { registerStudentIdOnServer } from "@/lib/certificatesApi";
 import { WhatsAppIcon } from "@/components/FloatingWhatsAppButton";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { GoogleUserProfile } from "@/lib/googleAuth";
@@ -50,6 +51,7 @@ export default function RegisterPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [syncResult, setSyncResult] = useState<SheetsSyncResult | null>(null);
   const [googleProfile, setGoogleProfile] = useState<GoogleUserProfile | null>(null);
+  const [assignedStudentId, setAssignedStudentId] = useState<string | null>(null);
 
   const handleGoogleAutofill = (profile: GoogleUserProfile) => {
     setError("");
@@ -111,9 +113,25 @@ export default function RegisterPage() {
         registeredProgram: formData.registeredProgram
       });
 
+      let serverStudentId: string | undefined;
+      try {
+        const stuRes = await registerStudentIdOnServer({
+          full_name: formData.fullName.trim(),
+          email: formData.email.trim(),
+          program_name: formData.registeredProgram,
+          school_college: formData.schoolCollege.trim(),
+          googleAccessToken: googleProfile?.accessToken
+        });
+        serverStudentId = stuRes.student.student_id;
+        setAssignedStudentId(serverStudentId);
+      } catch {
+        // Server D1 backend optional during offline static preview
+      }
+
       setStudentSession({
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
+        studentId: serverStudentId,
         schoolCollege: formData.schoolCollege.trim(),
         classYear: formData.classYear,
         city: formData.city.trim(),
@@ -206,6 +224,12 @@ export default function RegisterPage() {
 
             {/* Registration Summary Card */}
             <div className="max-w-md mx-auto text-left p-5 rounded-2xl bg-gray-50 border border-gray-200 text-xs space-y-2">
+              {assignedStudentId && (
+                <div className="flex justify-between items-center py-1.5 px-2.5 rounded-xl bg-[#121316] text-[#F6C900] mb-1">
+                  <span className="font-bold uppercase text-[10px] tracking-wider">Permanent Student ID:</span>
+                  <span className="font-mono font-black text-xs">{assignedStudentId}</span>
+                </div>
+              )}
               <div className="flex justify-between py-1 border-b border-gray-200/60">
                 <span className="text-gray-500 font-semibold">Student Name:</span>
                 <span className="font-bold text-[#202124]">{formData.fullName}</span>

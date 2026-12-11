@@ -5,6 +5,7 @@ export interface GoogleUserProfile {
   name: string;
   givenName?: string;
   picture?: string;
+  accessToken?: string;
 }
 
 /**
@@ -185,7 +186,8 @@ export async function signInWithGooglePopup(): Promise<GoogleUserProfile> {
     emailVerified: Boolean(info.email_verified),
     name: info.name || info.email.split("@")[0],
     givenName: info.given_name,
-    picture: info.picture
+    picture: info.picture,
+    accessToken
   };
 }
 

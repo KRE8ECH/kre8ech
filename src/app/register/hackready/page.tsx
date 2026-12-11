@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { registerHackreadyStudent, exportHackreadyToCSV, setStudentSession } from "@/lib/storage";
 import { syncToGoogleSheet, SheetsSyncResult } from "@/lib/sheetsSync";
+import { registerStudentIdOnServer } from "@/lib/certificatesApi";
 import { WhatsAppIcon } from "@/components/FloatingWhatsAppButton";
 import { HackreadyRegistration } from "@/types";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -61,6 +62,7 @@ export default function HackreadyRegisterPage() {
   const [createdRecord, setCreatedRecord] = useState<HackreadyRegistration | null>(null);
   const [syncResult, setSyncResult] = useState<SheetsSyncResult | null>(null);
   const [googleProfile, setGoogleProfile] = useState<GoogleUserProfile | null>(null);
+  const [assignedStudentId, setAssignedStudentId] = useState<string | null>(null);
 
   const handleGoogleAutofill = (profile: GoogleUserProfile) => {
     setError("");
@@ -105,10 +107,26 @@ export default function HackreadyRegisterPage() {
         phoneNumber: formData.phoneNumber.trim()
       });
 
+      let serverStudentId: string | undefined;
+      try {
+        const stuRes = await registerStudentIdOnServer({
+          full_name: record.fullName,
+          email: record.email,
+          program_name: "Hackready Workshop",
+          school_college: record.collegeName || "College Campus",
+          googleAccessToken: googleProfile?.accessToken
+        });
+        serverStudentId = stuRes.student.student_id;
+        setAssignedStudentId(serverStudentId);
+      } catch {
+        // Server D1 backend optional during offline static preview
+      }
+
       // Also set student session for auto-login
       setStudentSession({
         fullName: record.fullName,
         email: record.email,
+        studentId: serverStudentId,
         schoolCollege: `${record.branch} (${record.semester})`,
         classYear: record.semester,
         city: "College Campus",
@@ -229,6 +247,12 @@ export default function HackreadyRegisterPage() {
 
             {/* Dossier Card */}
             <div className="max-w-md mx-auto text-left p-5 rounded-2xl bg-gray-50 border border-gray-200 text-xs space-y-2.5">
+              {assignedStudentId && (
+                <div className="flex justify-between items-center py-1.5 px-2.5 rounded-xl bg-[#121316] text-[#F6C900] mb-1">
+                  <span className="font-bold uppercase text-[10px] tracking-wider">Permanent Student ID:</span>
+                  <span className="font-mono font-black text-xs">{assignedStudentId}</span>
+                </div>
+              )}
               <div className="flex justify-between py-1 border-b border-gray-200/80">
                 <span className="text-gray-500 font-semibold">Student Name:</span>
                 <span className="font-bold text-[#202124]">{createdRecord.fullName}</span>

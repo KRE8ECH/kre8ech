@@ -1,0 +1,17 @@
+# KRE8ECH Cloudflare Pages + D1 Configuration Template
+# Copy to wrangler.toml (or configure directly in Cloudflare Dashboard -> Workers & Pages -> Settings)
+# Do NOT commit real secrets here; set ADMIN_PASSCODE_HASH & CERT_SIGNING_SECRET in Cloudflare Pages Secrets.
+
+name = "kre8ech"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kre8ech_certificates"
+database_id = "REPLACE_WITH_YOUR_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Zero-Cost Architecture: No R2 bucket or paid subscription required.
+# Templates & uploaded PDFs are stored inside D1 using 750 KB chunked BLOBs + immutable version snapshots (0005).

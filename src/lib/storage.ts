@@ -248,6 +248,7 @@ export const saveAnnouncements = (announcements: Announcement[]): void => {
 export interface StudentSession {
   fullName: string;
   email: string;
+  studentId?: string;
   schoolCollege: string;
   classYear: string;
   city: string;

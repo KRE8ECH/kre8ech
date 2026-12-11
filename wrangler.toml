@@ -1,0 +1,13 @@
+# KRE8ECH Cloudflare Pages + D1 Configuration (Free Tier, D1-only storage — zero R2 required)
+# Do NOT put secrets here; set ADMIN_PASSCODE_HASH & CERT_SIGNING_SECRET in Cloudflare Pages Secrets.
+
+name = "kre8ech"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kre8ech_certificates"
+database_id = "0b604ddc-b9f6-4798-ad9b-a33cb6024518"
+migrations_dir = "migrations"

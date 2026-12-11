@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/experience", changeFrequency: "monthly", priority: 0.85 },
     { path: "/problem-statements", changeFrequency: "weekly", priority: 0.85 },
     { path: "/achievements", changeFrequency: "monthly", priority: 0.85 },
+    { path: "/verify-certificate", changeFrequency: "weekly", priority: 0.85 },
     { path: "/mission", changeFrequency: "monthly", priority: 0.8 },
     { path: "/about", changeFrequency: "monthly", priority: 0.8 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.75 },

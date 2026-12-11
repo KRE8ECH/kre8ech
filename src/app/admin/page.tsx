@@ -39,12 +39,17 @@ import {
   Clock,
   Send,
   AlertCircle,
-  Hash
+  Hash,
+  Award
 } from "lucide-react";
+import { AdminCertificatesTab } from "@/components/admin/AdminCertificatesTab";
+import {
+  checkAdminServerSession,
+  loginAdminServer,
+  logoutAdminServer
+} from "@/lib/certificatesApi";
 import { WhatsAppIcon } from "@/components/FloatingWhatsAppButton";
 import {
-  isAdminAuthenticated,
-  setAdminAuthenticated,
   getProgramData,
   saveProgramData,
   getProjects,
@@ -94,25 +99,13 @@ import {
 type AdminTab =
   | "registrations"
   | "hackready"
+  | "certificates"
   | "curriculum"
   | "projects"
   | "achievements"
   | "hackathons"
   | "problemStatements"
   | "announcements";
-
-const EXPECTED_PASSCODE_HASH = (
-  process.env.NEXT_PUBLIC_ADMIN_PASSCODE_HASH ||
-  "08c6a861da44b39b86f41fa39fb33dc83fe6c741b19bc0789ed68a9bb44cd5ab"
-).toLowerCase();
-
-async function sha256Hex(value: string): Promise<string> {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 const availableInterestOptions = [
   "Artificial Intelligence & LLMs",
@@ -196,11 +189,27 @@ export default function AdminPage() {
   const [jsonImportText, setJsonImportText] = useState("");
 
   useEffect(() => {
-    const isAuth = isAdminAuthenticated();
-    setIsAuthenticated(isAuth);
-    if (isAuth) {
-      loadAllData();
-    }
+    let active = true;
+    const verifyExistingSession = async () => {
+      try {
+        sessionStorage.removeItem("kre8ech_admin_auth");
+        localStorage.removeItem("kre8ech_admin_auth");
+      } catch {
+        // ignore storage cleanup errors
+      }
+      const serverOk = await checkAdminServerSession();
+      if (!active) return;
+      if (serverOk) {
+        setIsAuthenticated(true);
+        loadAllData();
+      } else {
+        setIsAuthenticated(false);
+      }
+    };
+    verifyExistingSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadAllData = () => {
@@ -225,22 +234,19 @@ export default function AdminPage() {
     e.preventDefault();
     setLoginError("");
     try {
-      const enteredHash = await sha256Hex(passcode.trim());
-      if (enteredHash === EXPECTED_PASSCODE_HASH) {
-        setAdminAuthenticated(true);
-        setIsAuthenticated(true);
-        setPasscode("");
-        loadAllData();
-      } else {
-        setLoginError("Invalid passcode.");
-      }
-    } catch {
-      setLoginError("Unable to verify passcode in this browser.");
+      await loginAdminServer(passcode.trim());
+      setIsAuthenticated(true);
+      setPasscode("");
+      loadAllData();
+    } catch (err) {
+      setLoginError(
+        err instanceof Error ? err.message : "Invalid passcode or server auth unavailable."
+      );
     }
   };
 
-  const handleLogout = () => {
-    setAdminAuthenticated(false);
+  const handleLogout = async () => {
+    await logoutAdminServer();
     setIsAuthenticated(false);
   };
 
@@ -732,6 +738,7 @@ export default function AdminPage() {
         {[
           { key: "registrations", label: `School Registrations (${registrations.length})`, icon: Users },
           { key: "hackready", label: `⚡ Hackready Workshop (${hackreadyList.length})`, icon: GraduationCap },
+          { key: "certificates", label: "Certificates & IDs", icon: Award },
           { key: "curriculum", label: "Program & Curriculum", icon: Layers },
           { key: "projects", label: "Projects & Builds", icon: Code },
           { key: "achievements", label: "Achievements", icon: Trophy },
@@ -2546,6 +2553,13 @@ export default function AdminPage() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* =========================================================
+          TAB 3: CERTIFICATES & PERMANENT STUDENT IDS
+          ========================================================= */}
+      {activeTab === "certificates" && (
+        <AdminCertificatesTab onToast={showFeedback} />
       )}
     </div>
   );
