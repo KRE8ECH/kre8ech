@@ -1158,5 +1158,525 @@ int main() {
     return 0;
 }
 `
+  },
+  // =========================================================
+  // SKILL BUILDER UPGRADES (Easy / Medium / Hard Logic & Debugging)
+  // =========================================================
+  {
+    id: "c-sb-digit-sum",
+    order: 17,
+    topic: "Loops & Digit Manipulation",
+    conceptTested: "Modulo/division digit extraction, reversing integers, and 0/negative edge cases",
+    title: "Digit Sum & Reverse (Edge Cases)",
+    category: "Basics",
+    difficulty: "Easy",
+    problemDescription:
+      "Read an integer n (which may be positive, zero, or negative). Use its absolute value to compute the sum of its digits and its reversed integer (preserving the negative sign if n < 0).",
+    inputFormat: "A single integer n.",
+    outputFormat: "Line 1: Digit Sum: <sum>\nLine 2: Reversed: <rev>",
+    examples: [
+      {
+        input: "-1204",
+        output: "Digit Sum: 7\nReversed: -4021",
+        explanation: "Digits of 1204 sum to 7; reversed is 4021, with negative sign restored."
+      }
+    ],
+    constraints: ["-1000000000 <= n <= 1000000000"],
+    starterCode: `#include <stdio.h>
+
+int main() {
+    long long n;
+    scanf("%lld", &n);
+
+    // Handle sign, extract digits using % 10 and / 10
+    
+    return 0;
+}
+`,
+    defaultInput: "-1204",
+    testCases: [
+      {
+        id: "tc-sb-dig-1",
+        label: "Negative with Zero",
+        stdin: "-1204",
+        expectedStdout: "Digit Sum: 7\nReversed: -4021"
+      },
+      {
+        id: "tc-sb-dig-2",
+        label: "Zero Edge Case",
+        stdin: "0",
+        expectedStdout: "Digit Sum: 0\nReversed: 0",
+        isHidden: true
+      },
+      {
+        id: "tc-sb-dig-3",
+        label: "Trailing Zeros",
+        stdin: "1200",
+        expectedStdout: "Digit Sum: 3\nReversed: 21",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "Remember the sign separately (`int neg = n < 0;`) and work on positive `x = neg ? -n : n;`.",
+      "Build `rev = rev * 10 + (x % 10);` inside `while (x > 0)`."
+    ],
+    solutionExplanation:
+      "We record whether n is negative, then peel off each last digit using % 10 and shrink the number using / 10. Finally, if n was negative, we put the minus sign back on the reversed number.",
+    sampleSolution: `#include <stdio.h>
+
+int main() {
+    long long n;
+    if (scanf("%lld", &n) != 1) return 1;
+
+    int neg = n < 0;
+    long long x = neg ? -n : n;
+    long long sum = 0, rev = 0;
+
+    while (x > 0) {
+        long long d = x % 10;
+        sum += d;
+        rev = rev * 10 + d;
+        x /= 10;
+    }
+
+    if (neg) rev = -rev;
+    printf("Digit Sum: %lld\\n", sum);
+    printf("Reversed: %lld\\n", rev);
+    return 0;
+}
+`
+  },
+  {
+    id: "c-sb-grade-slab",
+    order: 18,
+    topic: "Conditional Logic & Slabs",
+    conceptTested: "Progressive tiered slab billing using if-else-if chains",
+    title: "Electricity Bill Slab Calculator",
+    category: "Basics",
+    difficulty: "Easy",
+    problemDescription:
+      "Calculate a progressive electricity bill from units consumed: first 100 units at ₹5/unit, next 100 units (101–200) at ₹7/unit, and units above 200 at ₹10/unit. Add a ₹50 fixed meter charge. Reject negative units.",
+    inputFormat: "A single integer units.",
+    outputFormat: "Print \"Total Bill: <amount with 2 decimals>\" or \"Invalid units\".",
+    examples: [
+      {
+        input: "250",
+        output: "Total Bill: 1750.00",
+        explanation: "100*5 + 100*7 + 50*10 + 50 fixed = 500 + 700 + 500 + 50 = 1750.00."
+      }
+    ],
+    constraints: ["-100 <= units <= 100000"],
+    starterCode: `#include <stdio.h>
+
+int main() {
+    int units;
+    scanf("%d", &units);
+
+    // Apply tiered rates + 50 fixed charge
+    
+    return 0;
+}
+`,
+    defaultInput: "250",
+    testCases: [
+      {
+        id: "tc-sb-bill-1",
+        label: "250 Units (All 3 Slabs)",
+        stdin: "250",
+        expectedStdout: "Total Bill: 1750.00"
+      },
+      {
+        id: "tc-sb-bill-2",
+        label: "Boundary 100 Units",
+        stdin: "100",
+        expectedStdout: "Total Bill: 550.00",
+        isHidden: true
+      },
+      {
+        id: "tc-sb-bill-3",
+        label: "Negative Edge Case",
+        stdin: "-10",
+        expectedStdout: "Invalid units",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "Do not multiply ALL 250 units by 10 — only the units ABOVE 200 cost 10!",
+      "Add the 50 fixed meter charge at the end."
+    ],
+    solutionExplanation:
+      "Tiered billing charges each band of units at its own rate. After adding the correct slab charges, we add the flat ₹50 meter fee.",
+    sampleSolution: `#include <stdio.h>
+
+int main() {
+    int units;
+    if (scanf("%d", &units) != 1) return 1;
+
+    if (units < 0) {
+        printf("Invalid units\\n");
+        return 0;
+    }
+
+    double bill = 50.0;
+    if (units <= 100) {
+        bill += units * 5.0;
+    } else if (units <= 200) {
+        bill += 100 * 5.0 + (units - 100) * 7.0;
+    } else {
+        bill += 100 * 5.0 + 100 * 7.0 + (units - 200) * 10.0;
+    }
+
+    printf("Total Bill: %.2f\\n", bill);
+    return 0;
+}
+`
+  },
+  {
+    id: "c-sb-matrix-transpose",
+    order: 19,
+    topic: "2D Arrays & Matrices",
+    conceptTested: "Computing matrix transpose and checking symmetry (A[i][j] == A[j][i])",
+    title: "Matrix Transpose & Symmetry Check",
+    category: "Intermediate",
+    difficulty: "Medium",
+    problemDescription:
+      "Read an n × n square matrix, print its transpose (rows become columns), and report whether the matrix is Symmetric (A[i][j] == A[j][i] for all i, j).",
+    inputFormat: "First line: integer n. Next n lines: n space-separated integers.",
+    outputFormat: "n lines showing the transposed matrix, followed by \"Symmetric\" or \"Not Symmetric\".",
+    examples: [
+      {
+        input: "2\n1 4\n4 9",
+        output: "1 4\n4 9\nSymmetric",
+        explanation: "The matrix equals its own transpose."
+      }
+    ],
+    constraints: ["1 <= n <= 15"],
+    starterCode: `#include <stdio.h>
+
+int main() {
+    int n, a[15][15];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &a[i][j]);
+
+    // Print transpose and check if symmetric
+    
+    return 0;
+}
+`,
+    defaultInput: "2\n1 4\n4 9",
+    testCases: [
+      {
+        id: "tc-sb-mat-1",
+        label: "Symmetric 2x2",
+        stdin: "2\n1 4\n4 9",
+        expectedStdout: "1 4\n4 9\nSymmetric"
+      },
+      {
+        id: "tc-sb-mat-2",
+        label: "Non-Symmetric 3x3",
+        stdin: "3\n1 2 3\n4 5 6\n7 8 9",
+        expectedStdout: "1 4 7\n2 5 8\n3 6 9\nNot Symmetric",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "The transpose at row i, column j is simply a[j][i].",
+      "Check symmetry by starting `isSym = 1` and setting `isSym = 0` if any `a[i][j] != a[j][i]`."
+    ],
+    solutionExplanation:
+      "Printing a[j][i] swaps rows and columns directly without needing a second matrix. We also compare a[i][j] against a[j][i] to check symmetry.",
+    sampleSolution: `#include <stdio.h>
+
+int main() {
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 15) return 1;
+
+    int a[15][15];
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &a[i][j]);
+        }
+    }
+
+    int isSym = 1;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (j > 0) printf(" ");
+            printf("%d", a[j][i]);
+            if (a[i][j] != a[j][i]) {
+                isSym = 0;
+            }
+        }
+        printf("\\n");
+    }
+
+    printf("%s\\n", isSym ? "Symmetric" : "Not Symmetric");
+    return 0;
+}
+`
+  },
+  {
+    id: "c-sb-palindrome-str",
+    order: 20,
+    topic: "Strings & Two Pointers",
+    conceptTested: "Two-pointer string traversal ignoring case and non-alphanumeric characters",
+    title: "Case-Insensitive Palindrome Phrase",
+    category: "Intermediate",
+    difficulty: "Medium",
+    problemDescription:
+      "Read a line of text and check whether it is a palindrome when ignoring letter case, spaces, and punctuation (using two pointers from both ends).",
+    inputFormat: "A single line of text (up to 199 characters).",
+    outputFormat: "Print \"Palindrome\" or \"Not Palindrome\".",
+    examples: [
+      {
+        input: "A man, a plan, a canal: Panama",
+        output: "Palindrome",
+        explanation: "Ignoring spaces, commas, and case gives amanaplanacanalpanama."
+      }
+    ],
+    constraints: ["1 <= length <= 199", "Use fgets() to safely read spaces"],
+    starterCode: `#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main() {
+    char s[200];
+    if (!fgets(s, sizeof(s), stdin)) return 0;
+
+    // Use left and right pointers skipping non-alphanumeric chars
+    
+    return 0;
+}
+`,
+    defaultInput: "A man, a plan, a canal: Panama",
+    testCases: [
+      {
+        id: "tc-sb-pal-1",
+        label: "Classic Phrase",
+        stdin: "A man, a plan, a canal: Panama",
+        expectedStdout: "Palindrome"
+      },
+      {
+        id: "tc-sb-pal-2",
+        label: "Not Palindrome",
+        stdin: "Kre8ech CodeLab",
+        expectedStdout: "Not Palindrome",
+        isHidden: true
+      },
+      {
+        id: "tc-sb-pal-3",
+        label: "Alphanumeric Palindrome",
+        stdin: "12a3b3A21",
+        expectedStdout: "Palindrome",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "Cast chars to `(unsigned char)` before passing them to `isalnum()` and `tolower()`.",
+      "Move `left++` while not alphanumeric, and `right--` while not alphanumeric."
+    ],
+    solutionExplanation:
+      "Two pointers move inward from the start and end of the string. Any space or punctuation is skipped, and matching letters are compared in lowercase.",
+    sampleSolution: `#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main() {
+    char s[200];
+    if (!fgets(s, sizeof(s), stdin)) return 0;
+
+    int l = 0;
+    int r = (int)strlen(s) - 1;
+    int isPal = 1;
+
+    while (l < r) {
+        while (l < r && !isalnum((unsigned char)s[l])) l++;
+        while (l < r && !isalnum((unsigned char)s[r])) r--;
+        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) {
+            isPal = 0;
+            break;
+        }
+        l++;
+        r--;
+    }
+
+    printf("%s\\n", isPal ? "Palindrome" : "Not Palindrome");
+    return 0;
+}
+`
+  },
+  {
+    id: "c-sb-debug-offbyone",
+    order: 21,
+    topic: "Debugging & Boundary Fixes",
+    conceptTested: "Finding and fixing off-by-one loop bounds and modulo k rotation bugs",
+    title: "Debugging Lab: Fix Array Left Rotation",
+    category: "Advanced",
+    difficulty: "Hard",
+    problemDescription:
+      "The starter code attempts to left-rotate an array of n integers by k positions, but it has boundary/indexing bugs (including k >= n and off-by-one printing). Fix the bugs so it prints the rotated array correctly.",
+    inputFormat: "Line 1: n and k. Line 2: n space-separated integers.",
+    outputFormat: "n space-separated integers after left rotation by k positions.",
+    examples: [
+      {
+        input: "5 7\n10 20 30 40 50",
+        output: "30 40 50 10 20",
+        explanation: "k = 7 is equivalent to k % 5 = 2 left rotations."
+      }
+    ],
+    constraints: ["1 <= n <= 100", "0 <= k <= 1000000"],
+    starterCode: `#include <stdio.h>
+
+int main() {
+    int n, k, a[100];
+    scanf("%d %d", &n, &k);
+    for (int i = 0; i <= n; i++) { // BUG 1: off-by-one
+        scanf("%d", &a[i]);
+    }
+    // BUG 2: k can be >= n or negative
+    for (int i = 0; i < n; i++) {
+        printf("%d ", a[i + k]); // BUG 3: missing wrap-around
+    }
+    printf("\\n");
+    return 0;
+}
+`,
+    defaultInput: "5 7\n10 20 30 40 50",
+    testCases: [
+      {
+        id: "tc-sb-rot-1",
+        label: "k > n Wrap-Around",
+        stdin: "5 7\n10 20 30 40 50",
+        expectedStdout: "30 40 50 10 20"
+      },
+      {
+        id: "tc-sb-rot-2",
+        label: "k == 0 No Rotation",
+        stdin: "4 0\n1 2 3 4",
+        expectedStdout: "1 2 3 4",
+        isHidden: true
+      },
+      {
+        id: "tc-sb-rot-3",
+        label: "Single Element",
+        stdin: "1 99\n42",
+        expectedStdout: "42",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "Change `i <= n` to `i < n`.",
+      "Normalize `k = k % n;` and print `a[(i + k) % n]`."
+    ],
+    solutionExplanation:
+      "Arrays of size n use indices 0 to n - 1, so `i <= n` reads one item too many. Taking `k % n` handles large rotations, and `(i + k) % n` wraps indices back to the start cleanly.",
+    sampleSolution: `#include <stdio.h>
+
+int main() {
+    int n, k;
+    if (scanf("%d %d", &n, &k) != 2 || n < 1 || n > 100) return 1;
+
+    int a[100];
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &a[i]);
+    }
+
+    k = ((k % n) + n) % n;
+    for (int i = 0; i < n; i++) {
+        if (i > 0) printf(" ");
+        printf("%d", a[(i + k) % n]);
+    }
+    printf("\\n");
+    return 0;
+}
+`
+  },
+  {
+    id: "c-sb-output-pred-ptr",
+    order: 22,
+    topic: "Output Prediction & Pointers",
+    conceptTested: "static local variables, pointer arithmetic, and post-increment precedence",
+    title: "Pointer & Static Storage Output Challenge",
+    category: "Advanced",
+    difficulty: "Hard",
+    problemDescription:
+      "Trace and implement a function step(int *p) containing a static variable count (starts at 1). Each call adds count to *p, multiplies count by 2, and returns the old count. Given an integer x, call step(&x) three times and print the three returned values plus final x.",
+    inputFormat: "A single integer x.",
+    outputFormat: "Line 1: Returns: <r1> <r2> <r3>\nLine 2: Final x: <final_x>",
+    examples: [
+      {
+        input: "10",
+        output: "Returns: 1 2 4\nFinal x: 17",
+        explanation: "static count persists across calls: 10 + 1 + 2 + 4 = 17."
+      }
+    ],
+    constraints: ["Use a static int count = 1 inside step(int *p)", "Modify x via pointer dereference *p"],
+    starterCode: `#include <stdio.h>
+
+int step(int *p) {
+    static int count = 1;
+    // Update *p, double count, and return old count
+    return 0;
+}
+
+int main() {
+    int x;
+    scanf("%d", &x);
+
+    int r1 = step(&x);
+    int r2 = step(&x);
+    int r3 = step(&x);
+    printf("Returns: %d %d %d\\n", r1, r2, r3);
+    printf("Final x: %d\\n", x);
+    return 0;
+}
+`,
+    defaultInput: "10",
+    testCases: [
+      {
+        id: "tc-sb-ptr-1",
+        label: "x = 10",
+        stdin: "10",
+        expectedStdout: "Returns: 1 2 4\nFinal x: 17"
+      },
+      {
+        id: "tc-sb-ptr-2",
+        label: "Negative x = -5",
+        stdin: "-5",
+        expectedStdout: "Returns: 1 2 4\nFinal x: 2",
+        isHidden: true
+      }
+    ],
+    hints: [
+      "A `static` local variable is initialized only ONCE and remembers its value across calls.",
+      "Save `int old = count;`, update `*p += count; count *= 2;`, then `return old;`."
+    ],
+    solutionExplanation:
+      "Because count is static, it does not reset to 1 on the next call — it grows 1 -> 2 -> 4 -> 8. Using pointer *p lets step() change main()'s variable x directly.",
+    sampleSolution: `#include <stdio.h>
+
+int step(int *p) {
+    static int count = 1;
+    int old = count;
+    *p += count;
+    count *= 2;
+    return old;
+}
+
+int main() {
+    int x;
+    if (scanf("%d", &x) != 1) return 1;
+
+    int r1 = step(&x);
+    int r2 = step(&x);
+    int r3 = step(&x);
+
+    printf("Returns: %d %d %d\\n", r1, r2, r3);
+    printf("Final x: %d\\n", x);
+    return 0;
+}
+`
   }
 ];

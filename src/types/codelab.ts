@@ -29,6 +29,10 @@ export interface CTestCase {
 export interface CExercise {
   id: string;
   order: number;
+  serialNumber?: number;
+  unit?: string;
+  unitNumber?: number;
+  conceptTested?: string;
   title: string;
   topic: string;
   category: CExerciseCategory;

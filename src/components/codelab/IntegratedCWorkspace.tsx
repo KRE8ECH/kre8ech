@@ -62,6 +62,7 @@ export interface IntegratedCQuestionData {
   topicId?: string;
   title: string;
   topic: string;
+  conceptTested?: string;
   categoryLabel?: string;
   questionTypeLabel?: string;
   difficulty: AnyDifficultyLevel;
@@ -179,7 +180,7 @@ export function IntegratedCWorkspace({
   const dragStartHeightRef = useRef<number>(260);
   const runCounterRef = useRef<number>(0);
   const terminalScrollRef = useRef<HTMLDivElement | null>(null);
-  const terminalInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const terminalInputRef = useRef<HTMLInputElement | null>(null);
   const interactiveRunnerRef = useRef<InteractiveCRunner | null>(null);
   const activeSessionRef = useRef<ActiveTerminalSession | null>(null);
 
@@ -899,6 +900,17 @@ export function IntegratedCWorkspace({
                 </p>
               </div>
 
+              {question.conceptTested && (
+                <div className="px-3 py-2 rounded-2xl bg-[#FFF9E8] border border-amber-200/70">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+                    Concept Tested
+                  </span>
+                  <p className="text-xs font-semibold text-[#202124] mt-0.5">
+                    {question.conceptTested}
+                  </p>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-2.5">
                 <div className="p-3 rounded-2xl bg-gray-50/90 border border-gray-100">
                   <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-0.5">
@@ -936,12 +948,19 @@ export function IntegratedCWorkspace({
                           <button
                             type="button"
                             onClick={() => {
-                              setTerminalInput(ex.input);
                               setIsTerminalCollapsed(false);
                               setTerminalTab("terminal");
-                              setAwaitingInput(false);
-                              showToast("Sample input placed in Terminal.");
-                              setTimeout(() => terminalInputRef.current?.focus(), 30);
+                              setMobileView("terminal");
+                              if (isRunning && awaitingInput) {
+                                setTerminalInput(ex.input);
+                                showToast("Sample input inserted. Press Enter in Terminal.");
+                                setTimeout(() => terminalInputRef.current?.focus(), 30);
+                              } else {
+                                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                                  navigator.clipboard.writeText(ex.input).catch(() => {});
+                                }
+                                showToast("Sample input copied! Run Code and paste in Terminal.");
+                              }
                             }}
                             className="text-[11px] font-bold text-amber-800 hover:underline"
                           >
@@ -1400,17 +1419,20 @@ export function IntegratedCWorkspace({
               style={{ height: `${effectiveTerminalHeightPx}px` }}
               className="flex flex-col bg-[#121316] text-gray-100 overflow-hidden"
             >
-              {/* TAB 1: UNIFIED TERMINAL */}
+              {/* TAB 1: UNIFIED INLINE TERMINAL */}
               {terminalTab === "terminal" && (
-                <div className="flex-1 flex flex-col min-h-0">
+                <div
+                  className="flex-1 flex flex-col min-h-0 cursor-text"
+                  onClick={() => {
+                    if (isRunning && awaitingInput) {
+                      terminalInputRef.current?.focus();
+                    }
+                  }}
+                >
                   <div
                     ref={terminalScrollRef}
                     className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-4 font-mono text-xs sm:text-[13px] space-y-3 leading-relaxed"
                   >
-                    {terminalHistory.length === 0 && !activeSession && !isRunning && (
-                      <div className="text-gray-500 text-xs">$</div>
-                    )}
-
                     {/* Preserved Session Run History (Latest clearly marked) */}
                     {terminalHistory.map((entry, idx) => {
                       const isLatest = !activeSession && idx === terminalHistory.length - 1;
@@ -1422,15 +1444,18 @@ export function IntegratedCWorkspace({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
-                            <span className="flex items-center gap-2">
-                              <span className="text-[#F6C900] font-bold">$ {entry.command}</span>
+                            <span className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold">
+                                <span className="text-[#F6C900]">KRE8ECH-CodeLab %</span>{" "}
+                                <span className="text-gray-100">{entry.command}</span>
+                              </span>
                               {isLatest && (
                                 <span className="px-1.5 py-0 rounded bg-[#F6C900]/20 text-[#F6C900] text-[10px] font-bold">
                                   Latest
                                 </span>
                               )}
                             </span>
-                            <span>
+                            <span className="shrink-0">
                               #{entry.runNumber} • {entry.timestamp}
                             </span>
                           </div>
@@ -1444,56 +1469,42 @@ export function IntegratedCWorkspace({
                           )}
 
                           {entry.statusId !== 6 && entry.chunks && entry.chunks.length > 0 ? (
-                            <div className="space-y-0.5">
+                            <div className="whitespace-pre-wrap break-words leading-relaxed">
                               {entry.chunks.map((chunk, cIdx) => {
                                 if (chunk.kind === "stdin") {
                                   return (
-                                    <div key={cIdx} className="text-amber-200 whitespace-pre-wrap">
-                                      <span className="text-gray-500 select-none">input &gt; </span>
-                                      {chunk.text.replace(/\n$/, "")}
-                                    </div>
+                                    <span key={cIdx} className="text-amber-200 font-semibold">
+                                      {chunk.text}
+                                    </span>
                                   );
                                 }
                                 if (chunk.kind === "stderr") {
                                   return (
-                                    <pre
-                                      key={cIdx}
-                                      className="text-rose-300 whitespace-pre-wrap break-words"
-                                    >
+                                    <span key={cIdx} className="text-rose-300">
                                       {chunk.text}
-                                    </pre>
+                                    </span>
                                   );
                                 }
                                 return (
-                                  <pre
-                                    key={cIdx}
-                                    className="text-gray-100 whitespace-pre-wrap break-words"
-                                  >
+                                  <span key={cIdx} className="text-gray-100">
                                     {chunk.text}
-                                  </pre>
+                                  </span>
                                 );
                               })}
                             </div>
                           ) : (
                             entry.statusId !== 6 && (
-                              <>
-                                {entry.stdinUsed.trim().length > 0 && (
-                                  <div className="text-amber-200 whitespace-pre-wrap">
-                                    <span className="text-gray-500 select-none">input &gt; </span>
-                                    {entry.stdinUsed}
-                                  </div>
-                                )}
+                              <div className="whitespace-pre-wrap break-words leading-relaxed">
                                 {entry.stdout && (
-                                  <pre className="text-gray-100 whitespace-pre-wrap break-words">
-                                    {entry.stdout}
-                                  </pre>
+                                  <span className="text-gray-100">{entry.stdout}</span>
+                                )}
+                                {entry.stdinUsed.trim().length > 0 && !entry.stdout && (
+                                  <span className="text-amber-200">{entry.stdinUsed}</span>
                                 )}
                                 {entry.stderr && (
-                                  <pre className="text-rose-300 whitespace-pre-wrap break-words">
-                                    {entry.stderr}
-                                  </pre>
+                                  <span className="text-rose-300">{entry.stderr}</span>
                                 )}
-                              </>
+                              </div>
                             )
                           )}
 
@@ -1517,54 +1528,88 @@ export function IntegratedCWorkspace({
                     {activeSession && (
                       <div className="space-y-1.5 border-l-2 border-l-[#F6C900] pl-3">
                         <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
-                          <span className="flex items-center gap-2">
-                            <span className="text-[#F6C900] font-bold">
-                              $ {activeSession.command}
+                          <span className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold">
+                              <span className="text-[#F6C900]">KRE8ECH-CodeLab %</span>{" "}
+                              <span className="text-gray-100">{activeSession.command}</span>
                             </span>
                             <span className="px-1.5 py-0 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
                               Live
                             </span>
                           </span>
-                          <span>#{activeSession.runNumber}</span>
+                          <span className="shrink-0">#{activeSession.runNumber}</span>
                         </div>
 
-                        {activeSession.chunks.map((chunk, cIdx) => {
-                          if (chunk.kind === "stdin") {
+                        <div className="whitespace-pre-wrap break-words leading-relaxed">
+                          {activeSession.chunks.map((chunk, cIdx) => {
+                            if (chunk.kind === "stdin") {
+                              return (
+                                <span key={cIdx} className="text-amber-200 font-semibold">
+                                  {chunk.text}
+                                </span>
+                              );
+                            }
+                            if (chunk.kind === "stderr") {
+                              return (
+                                <span key={cIdx} className="text-rose-300">
+                                  {chunk.text}
+                                </span>
+                              );
+                            }
                             return (
-                              <div key={cIdx} className="text-amber-200 whitespace-pre-wrap">
-                                <span className="text-gray-500 select-none">input &gt; </span>
-                                {chunk.text.replace(/\n$/, "")}
-                              </div>
-                            );
-                          }
-                          if (chunk.kind === "stderr") {
-                            return (
-                              <pre
-                                key={cIdx}
-                                className="text-rose-300 whitespace-pre-wrap break-words"
-                              >
+                              <span key={cIdx} className="text-gray-100">
                                 {chunk.text}
-                              </pre>
+                              </span>
                             );
-                          }
-                          return (
-                            <pre
-                              key={cIdx}
-                              className="text-gray-100 whitespace-pre-wrap break-words"
-                            >
-                              {chunk.text}
-                            </pre>
-                          );
-                        })}
+                          })}
 
-                        {awaitingInput ? (
-                          <div className="flex items-center gap-2 text-xs text-[#F6C900] pt-1">
-                            <span className="inline-block w-2 h-2 rounded-full bg-[#F6C900] animate-pulse" />
-                            <span>
-                              Waiting for input ({activeSession.awaitingInputFn || "stdin"})...
-                            </span>
-                          </div>
-                        ) : (
+                          {awaitingInput && (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                if (isRunning && awaitingInput) {
+                                  handleTerminalInputSubmit();
+                                }
+                              }}
+                              className="inline align-baseline"
+                            >
+                              <input
+                                ref={terminalInputRef}
+                                id={`terminal-stdin-${question.id}`}
+                                type="text"
+                                value={terminalInput}
+                                onChange={(e) => setTerminalInput(e.target.value)}
+                                onFocus={() => {
+                                  setTimeout(() => {
+                                    terminalInputRef.current?.scrollIntoView({
+                                      block: "nearest",
+                                      behavior: "smooth"
+                                    });
+                                  }, 150);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    if (isRunning && awaitingInput) {
+                                      handleTerminalInputSubmit();
+                                    }
+                                  }
+                                }}
+                                autoComplete="off"
+                                autoCapitalize="off"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                aria-label="Terminal inline input"
+                                style={{
+                                  width: `${Math.max(2, terminalInput.length + 1)}ch`
+                                }}
+                                className="inline bg-transparent text-amber-200 caret-[#F6C900] font-mono text-[16px] sm:text-[13px] p-0 m-0 border-0 outline-none focus:outline-none focus:ring-0 max-w-full align-baseline"
+                              />
+                            </form>
+                          )}
+                        </div>
+
+                        {!awaitingInput && (
                           <div className="flex items-center gap-2 text-xs text-gray-400 pt-1">
                             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#F6C900]" />
                             <span>
@@ -1578,88 +1623,19 @@ export function IntegratedCWorkspace({
                         )}
                       </div>
                     )}
-                  </div>
 
-                  {/* Minimal Single-Terminal Input Prompt (16px on mobile prevents iOS Safari zoom) */}
-                  <div
-                    className={`border-t px-3 sm:px-3.5 py-2 bg-[#181A1F] flex items-center gap-2 ${
-                      awaitingInput ? "border-[#F6C900] ring-1 ring-[#F6C900]/40" : "border-gray-800"
-                    }`}
-                  >
-                    <label
-                      htmlFor={`terminal-stdin-${question.id}`}
-                      className="text-xs font-mono font-bold text-[#F6C900] shrink-0 select-none"
-                    >
-                      stdin &gt;
-                    </label>
-
-                    <textarea
-                      ref={terminalInputRef}
-                      id={`terminal-stdin-${question.id}`}
-                      rows={1}
-                      value={terminalInput}
-                      onChange={(e) => setTerminalInput(e.target.value)}
-                      onFocus={() => {
-                        setTimeout(() => {
-                          terminalInputRef.current?.scrollIntoView({
-                            block: "nearest",
-                            behavior: "smooth"
-                          });
-                        }, 150);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-                          e.preventDefault();
-                          if (isRunning && awaitingInput) {
-                            handleTerminalInputSubmit();
-                          } else if (!isRunning) {
-                            handleRunCode();
-                          }
-                        }
-                      }}
-                      placeholder={
-                        isRunning && awaitingInput
-                          ? "Type input & tap Send..."
-                          : isRunning
-                          ? "Program running..."
-                          : "Tap Run Code to start interactive session"
-                      }
-                      disabled={isRunning && !awaitingInput}
-                      className="flex-1 min-w-0 bg-transparent text-gray-100 placeholder-gray-500 font-mono text-[16px] sm:text-[13px] py-1 focus:outline-none resize-none leading-snug disabled:opacity-60"
-                    />
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {terminalInput.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setTerminalInput("")}
-                          className="px-2 py-1 rounded-full text-[11px] font-bold text-gray-400 hover:text-white hover:bg-gray-800"
-                        >
-                          Clear
-                        </button>
-                      )}
-                      {isRunning ? (
-                        <button
-                          type="button"
-                          onClick={handleTerminalInputSubmit}
-                          disabled={!awaitingInput}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] disabled:opacity-40 text-[#202124] text-xs font-extrabold min-h-[34px]"
-                        >
-                          <CornerDownLeft className="w-3.5 h-3.5" />
-                          <span>Send</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleRunCode}
-                          disabled={isTesting}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] disabled:opacity-50 text-[#202124] text-xs font-extrabold min-h-[34px]"
-                        >
-                          <Play className="w-3 h-3 fill-[#202124]" />
-                          <span>Run</span>
-                        </button>
-                      )}
-                    </div>
+                    {/* Idle Shell Prompt (like Antigravity / macOS terminal) */}
+                    {!activeSession && !isRunning && (
+                      <div className="flex items-center gap-1.5 text-xs sm:text-[13px] pt-0.5">
+                        <span className="text-[#F6C900] font-bold select-none">
+                          KRE8ECH-CodeLab %
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-block w-2 h-4 bg-gray-300/90 animate-pulse"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
