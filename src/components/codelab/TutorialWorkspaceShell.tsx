@@ -349,7 +349,7 @@ export function TutorialWorkspaceShell({
           A. PERSISTENT TOP LANGUAGE & TOPIC SEARCH BAR
           ========================================================= */}
       <div className="sticky top-0 z-40 bg-[#202124] text-white border-b border-gray-800 shadow-sm">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-12 flex items-center justify-between gap-2">
+        <div className="w-full px-3 sm:px-5 h-12 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none min-w-0">
             <button
               type="button"
@@ -466,7 +466,7 @@ export function TutorialWorkspaceShell({
       {/* =========================================================
           MAIN WORKSPACE SHELL: LEFT SIDEBAR + CENTRAL TUTORIAL/IDE
           ========================================================= */}
-      <div className="max-w-[1600px] mx-auto flex items-start">
+      <div className="w-full flex items-start">
         {/* B. PERSISTENT LEFT TOPIC SIDEBAR (Desktop) */}
         <aside className="hidden lg:block w-[272px] shrink-0 bg-[#FAF9F5] border-r border-gray-200 lg:sticky lg:top-12 lg:h-[calc(100vh-3rem)] overflow-y-auto">
           <div className="px-4 pt-4 pb-2 border-b border-gray-200/80 flex items-center justify-between">

@@ -64,7 +64,7 @@ export default function Navbar() {
         className="absolute bottom-0 left-0 h-[2px] bg-[#F6C900] transition-[width] duration-150"
         style={{ width: `${scrollProgress}%` }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between">
           {/* Brand Logo & Name (Clean, crisp, authentic wings + bold KRE8ECH with bright yellow 8) */}
           <Link
@@ -83,7 +83,7 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Nav Links (Clean, modern typography like Capabl - airy, no cluttered gray pill) */}
+          {/* Desktop Nav Links (Clean, airy, single-line no wrapping) */}
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((link) => {
               const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
@@ -91,7 +91,7 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`text-xs xl:text-sm transition-colors duration-150 relative py-1 ${
+                  className={`text-xs xl:text-sm whitespace-nowrap transition-colors duration-150 relative py-1 ${
                     isActive
                       ? "text-[#202124] font-black after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#F6C900] after:rounded-full"
                       : "text-gray-600 font-semibold hover:text-[#202124]"
@@ -104,12 +104,12 @@ export default function Navbar() {
           </nav>
 
           {/* CTA & Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             {/* Student Account */}
             {isStudentLoggedIn ? (
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-full text-gray-800 bg-[#FFF9E8] border border-[#F6C900]/50 hover:bg-[#FEF2B8] transition-colors"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-bold whitespace-nowrap px-4 py-2 rounded-full text-gray-800 bg-[#FFF9E8] border border-[#F6C900]/50 hover:bg-[#FEF2B8] transition-colors"
               >
                 {studentSession?.avatarUrl ? (
                   <img
@@ -126,7 +126,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="text-xs sm:text-sm font-bold text-gray-700 hover:text-black transition-colors px-2 py-1"
+                className="text-xs sm:text-sm font-bold whitespace-nowrap text-gray-700 hover:text-black transition-colors px-2 py-1"
               >
                 Student Login
               </Link>
@@ -135,7 +135,7 @@ export default function Navbar() {
             {/* Primary CTA */}
             <Link
               href="/register"
-              className="group inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] text-[#202124] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+              className="group inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold whitespace-nowrap px-5 py-2.5 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] text-[#202124] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
             >
               <span>Join KRE8ECH</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-0.5" />

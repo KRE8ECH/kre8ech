@@ -444,7 +444,7 @@ export default function HomePage() {
       {/* =========================================================
           THREE.JS GEN-Z 3D INTERACTIVE BUILDER FORGE
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <Reveal>
           <BuilderForge3D compact />
         </Reveal>
@@ -453,7 +453,7 @@ export default function HomePage() {
       {/* =========================================================
           SECTION 2 — OUR PURPOSE & STUDENT PROGRESSION
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Purpose Showcase matching Capabl Reference: Text Left, Student Illustration Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8 sm:mb-10">
           {/* Left Column: Heading & Mission */}
@@ -725,7 +725,7 @@ export default function HomePage() {
       {/* =========================================================
           SECTION 3 — THE KRE8ECH PILLARS
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/50 text-xs font-bold uppercase tracking-wider mb-2.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
@@ -901,7 +901,7 @@ export default function HomePage() {
           SECTION 4 — FEATURED FOUR-WEEK BUILDER PROGRAM
           ========================================================= */}
       <section className="bg-gradient-to-b from-white via-[#FFFDF5] to-white py-10 sm:py-12 border-y border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           <div className="bg-white border border-gray-200/80 rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               {/* Left Column */}
@@ -1088,7 +1088,7 @@ export default function HomePage() {
       {/* =========================================================
           SECTION 5 — ACHIEVEMENTS & OUR STORY
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <Reveal>
           <div className="bg-[#FAF9F5] rounded-3xl p-6 sm:p-10 border border-gray-200/70 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -1222,7 +1222,7 @@ export default function HomePage() {
       {/* =========================================================
           SECTION 6 — FEATURED PROJECTS SHOWCASE
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <Reveal>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
           <div>
@@ -1313,7 +1313,7 @@ export default function HomePage() {
       {/* =========================================================
           SECTION 7 — FINAL HOMEPAGE CTA
           ========================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <Reveal>
           <div className="bg-gradient-to-r from-[#F6C900] via-[#FFD700] to-[#F6C900] rounded-3xl p-8 sm:p-14 text-center shadow-lg relative overflow-hidden">
           <div className="max-w-2xl mx-auto space-y-6 relative z-10">
