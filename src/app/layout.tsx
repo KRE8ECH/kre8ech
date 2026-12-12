@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
+import { MotionFeedbackProvider } from "@/components/ui/MotionFeedbackProvider";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import StructuredData from "@/components/seo/StructuredData";
 import { getGaMeasurementId } from "@/lib/analytics";
@@ -119,6 +120,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <FloatingWhatsAppButton />
+        <MotionFeedbackProvider />
       </body>
     </html>
   );

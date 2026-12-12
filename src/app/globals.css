@@ -267,3 +267,118 @@
 .bg-warm-radial {
   background: radial-gradient(circle at 50% 0%, rgba(254, 247, 210, 0.5) 0%, rgba(255, 255, 255, 0) 70%);
 }
+
+/* =========================================================
+   iOS / macOS Tactile Spring Motion & Floating HUD Popups
+   ========================================================= */
+@layer base {
+  button:not(:disabled),
+  a[role="button"] {
+    transition:
+      transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      opacity 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled):active,
+  a[role="button"]:active {
+    transform: scale(0.955);
+  }
+}
+
+@keyframes iosPopIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, 2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes iosPopOut {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.92);
+  }
+}
+
+@keyframes iosDrawerIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosPanelIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosTapRipple {
+  0% {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.35);
+  }
+}
+
+.ios-toast-enter {
+  animation: iosPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ios-toast-exit {
+  animation: iosPopOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.ios-drawer-in {
+  animation: iosDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ios-panel-in {
+  animation: iosPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ios-tap-ripple {
+  animation: iosTapRipple 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a[role="button"]:active {
+    transform: none;
+  }
+  .ios-toast-enter,
+  .ios-toast-exit,
+  .ios-drawer-in,
+  .ios-panel-in,
+  .ios-tap-ripple {
+    animation: none !important;
+  }
+}

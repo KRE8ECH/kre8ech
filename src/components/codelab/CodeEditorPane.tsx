@@ -27,6 +27,7 @@ import {
   ArrowUp,
   ArrowDown
 } from "lucide-react";
+import { showKre8Toast } from "@/components/ui/MotionFeedbackProvider";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
   ssr: false,
@@ -170,9 +171,10 @@ export function CodeEditorPane({
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      showKre8Toast({ title: "Code copied to clipboard", tone: "success" });
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard blocked in restricted context
+      showKre8Toast({ title: "Clipboard blocked in this browser", tone: "warning" });
     }
   };
 
@@ -337,7 +339,17 @@ export function CodeEditorPane({
           {/* Theme Toggle */}
           <button
             type="button"
-            onClick={() => setEditorTheme((t) => (t === "dark" ? "light" : "dark"))}
+            onClick={() =>
+              setEditorTheme((t) => {
+                const next = t === "dark" ? "light" : "dark";
+                showKre8Toast({
+                  title: next === "dark" ? "Dark editor enabled" : "Light editor enabled",
+                  tone: "info",
+                  durationMs: 1400
+                });
+                return next;
+              })
+            }
             className="p-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:text-[#202124] hover:bg-gray-50 transition-colors"
             aria-label={`Switch to ${editorTheme === "dark" ? "light" : "dark"} editor theme`}
             title={`Switch to ${editorTheme === "dark" ? "light" : "dark"} editor theme`}

@@ -39,6 +39,7 @@ import {
   recordExerciseAttempt,
   saveExerciseWorkspaceCode
 } from "@/lib/codelab/storage";
+import { showKre8Toast } from "@/components/ui/MotionFeedbackProvider";
 import {
   evaluateManagedLanguageTestCases,
   executeManagedLanguageCode,
@@ -218,9 +219,9 @@ export function IntegratedMultiLangWorkspace({
     };
   }, []);
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg((prev) => (prev === msg ? null : prev)), 2400);
+  const showToast = (msg: string, tone: "success" | "info" | "warning" | "error" = "success") => {
+    setToastMsg(null);
+    showKre8Toast({ title: msg, tone });
   };
 
   const diagnostic: FriendlyDiagnostic | null = useMemo(
@@ -274,6 +275,9 @@ export function IntegratedMultiLangWorkspace({
 
       if (!result.success && (result.statusId === 6 || /SyntaxError|IndentationError/.test(rawErr))) {
         setShowRawError(false);
+        showToast("Check the Errors tab for a quick fix tip.", "warning");
+      } else if (result.success) {
+        showToast("Program executed successfully!", "success");
       }
 
       if (!question.hideTestCasesButton) {
@@ -321,6 +325,7 @@ export function IntegratedMultiLangWorkspace({
 
     if (needsStdinForLanguage(code, language)) {
       setAwaitingFreshInput(true);
+      showToast("Enter fresh input in the Terminal.", "info");
       setTimeout(() => inlineInputRef.current?.focus(), 40);
       return;
     }
@@ -388,6 +393,7 @@ export function IntegratedMultiLangWorkspace({
         setLastRawError(outcome.compileError);
         setTestResults(outcome.results);
         setTestSummaryMsg("Syntax / Compilation Error — fix the highlighted issue and re-run.");
+        showToast("Compilation error — check Errors tab.", "error");
         return;
       }
 
@@ -413,7 +419,9 @@ export function IntegratedMultiLangWorkspace({
       onProgressUpdated();
 
       if (outcome.allPassed) {
-        showToast("Exercise marked Completed!");
+        showToast(`All ${passedCount}/${outcome.results.length} tests passed!`, "success");
+      } else {
+        showToast(`${passedCount}/${outcome.results.length} tests passed — keep going!`, "warning");
       }
     } finally {
       setIsTesting(false);
@@ -663,7 +671,7 @@ export function IntegratedMultiLangWorkspace({
                 {showHints ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
               {showHints && (
-                <ul className="px-4 pb-3 space-y-1.5 text-xs text-gray-700 list-disc pl-8">
+                <ul className="ios-panel-in px-4 pb-3 space-y-1.5 text-xs text-gray-700 list-disc pl-8">
                   {question.hints.map((h, i) => (
                     <li key={i}>{renderInlineFormatted(h)}</li>
                   ))}
@@ -694,7 +702,7 @@ export function IntegratedMultiLangWorkspace({
               )}
             </button>
             {showSolution && (
-              <div className="px-4 pb-4 space-y-3 border-t border-gray-200 pt-3">
+              <div className="ios-panel-in px-4 pb-4 space-y-3 border-t border-gray-200 pt-3">
                 <p className="text-xs text-gray-700 leading-relaxed flex items-start gap-2">
                   <BookOpen className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                   <span>{renderInlineFormatted(question.solutionExplanation)}</span>
@@ -886,6 +894,7 @@ export function IntegratedMultiLangWorkspace({
                     setHistory([]);
                     setLastRawError("");
                     setPendingInput("");
+                    showToast("Terminal cleared.", "info");
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-200 text-[11px] font-bold"
                 >

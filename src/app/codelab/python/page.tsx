@@ -233,7 +233,7 @@ function PythonPracticeContent() {
 
         {/* Question Browser Drawer (collapsible so IDE gets full 12 columns!) */}
         {showListMobile && (
-          <aside className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <aside className="ios-drawer-in bg-white rounded-3xl border border-gray-200 p-4 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-black text-[#202124]">
