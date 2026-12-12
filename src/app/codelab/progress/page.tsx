@@ -19,6 +19,10 @@ import {
 import { CodeLabSubnav } from "@/components/codelab/CodeLabSubnav";
 import { DifficultyBadge } from "@/components/codelab/DifficultyBadge";
 import { cExercises } from "@/data/codelab/cExercises";
+import { pythonExercises } from "@/data/codelab/pythonExercises";
+import { pythonUniversitySyllabusExercises } from "@/data/codelab/pythonUniversitySyllabus";
+import { cppExercises } from "@/data/codelab/cppExercises";
+import { cppUniversitySyllabusExercises } from "@/data/codelab/cppUniversitySyllabus";
 import { htmlExercises } from "@/data/codelab/htmlExercises";
 import { cssExercises } from "@/data/codelab/cssExercises";
 import {
@@ -60,7 +64,12 @@ export default function CodeLabProgressPage() {
   const collegeCompletedMap = progress?.collegeCompletedQuestions || {};
   const attemptedMap = progress?.attemptedExercises || {};
 
+  const allPythonExercises = [...pythonUniversitySyllabusExercises, ...pythonExercises];
+  const allCppExercises = [...cppUniversitySyllabusExercises, ...cppExercises];
+
   const cDone = cExercises.filter((e) => Boolean(completedMap[e.id])).length;
+  const pythonDone = allPythonExercises.filter((e) => Boolean(completedMap[e.id])).length;
+  const cppDone = allCppExercises.filter((e) => Boolean(completedMap[e.id])).length;
   const htmlDone = htmlExercises.filter((e) => Boolean(completedMap[e.id])).length;
   const cssDone = cssExercises.filter((e) => Boolean(completedMap[e.id])).length;
 
@@ -69,11 +78,13 @@ export default function CodeLabProgressPage() {
 
   const totalExercisesAvailable =
     cExercises.length +
+    allPythonExercises.length +
+    allCppExercises.length +
     htmlExercises.length +
     cssExercises.length +
     totalCollegeQuestions;
   const totalAttempted = Object.keys(attemptedMap).length;
-  const totalCompleted = cDone + htmlDone + cssDone + collegeDone;
+  const totalCompleted = cDone + pythonDone + cppDone + htmlDone + cssDone + collegeDone;
   const successRate =
     totalAttempted > 0 ? Math.min(100, Math.round((totalCompleted / totalAttempted) * 100)) : 0;
   const streak = calculateCodingStreak(progress?.activityDates || []);
@@ -90,6 +101,20 @@ export default function CodeLabProgressPage() {
       total: cExercises.length,
       icon: Terminal,
       href: "/codelab/c"
+    },
+    {
+      name: "Python Programming",
+      done: pythonDone,
+      total: allPythonExercises.length,
+      icon: Terminal,
+      href: "/codelab/python"
+    },
+    {
+      name: "C++ Programming",
+      done: cppDone,
+      total: allCppExercises.length,
+      icon: Terminal,
+      href: "/codelab/cpp"
     },
     {
       name: "HTML Practice",

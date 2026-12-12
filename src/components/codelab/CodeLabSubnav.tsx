@@ -18,6 +18,8 @@ import { getActiveStudentProfile } from "@/lib/codelab/storage";
 const codelabTabs = [
   { name: "Overview", href: "/codelab", icon: LayoutGrid, exact: true },
   { name: "C Programming", href: "/codelab/c", icon: Terminal, exact: false },
+  { name: "Python", href: "/codelab/python", icon: Terminal, exact: false },
+  { name: "C++", href: "/codelab/cpp", icon: Terminal, exact: false },
   { name: "HTML Practice", href: "/codelab/html", icon: FileCode2, exact: false },
   { name: "CSS Practice", href: "/codelab/css", icon: Palette, exact: false },
   { name: "College Practice", href: "/codelab/college", icon: BookOpen, exact: false },

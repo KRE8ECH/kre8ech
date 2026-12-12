@@ -11,6 +11,13 @@ interface ExecutionProxyBody {
 }
 
 const ALLOWED_C_LANGUAGES = new Set([48, 49, 50, 75, 103, 104, 110]);
+const ALLOWED_CPP_LANGUAGES = new Set([52, 53, 54, 76, 105]);
+const ALLOWED_PYTHON_LANGUAGES = new Set([71, 92, 100, 109, 113]);
+const ALLOWED_LANGUAGES = new Set([
+  ...Array.from(ALLOWED_C_LANGUAGES),
+  ...Array.from(ALLOWED_CPP_LANGUAGES),
+  ...Array.from(ALLOWED_PYTHON_LANGUAGES)
+]);
 const MAX_PAYLOAD_CHARS = 65536;
 
 export async function onRequestPost(context: {
@@ -23,9 +30,11 @@ export async function onRequestPost(context: {
     const body = (await request.json()) as ExecutionProxyBody;
 
     const languageId = Number(body.language_id || 103);
-    if (!ALLOWED_C_LANGUAGES.has(languageId)) {
+    if (!ALLOWED_LANGUAGES.has(languageId)) {
       return new Response(
-        JSON.stringify({ error: "Only C compiler language IDs are permitted." }),
+        JSON.stringify({
+          error: "Only C, C++17, and Python 3 language IDs are permitted."
+        }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
@@ -64,17 +73,27 @@ export async function onRequestPost(context: {
       }
     }
 
+    const submissionPayload: Record<string, unknown> = {
+      language_id: languageId,
+      source_code: body.source_code,
+      stdin,
+      cpu_time_limit: 5,
+      wall_time_limit: 10,
+      memory_limit: 128000
+    };
+
+    if (ALLOWED_C_LANGUAGES.has(languageId)) {
+      submissionPayload.compiler_options = "-lm -Wall";
+    } else if (ALLOWED_CPP_LANGUAGES.has(languageId)) {
+      submissionPayload.compiler_options = "-std=c++17 -O2 -Wall";
+    }
+
     const judgeRes = await fetch(
       `${baseUrl}/submissions?base64_encoded=true&wait=true`,
       {
         method: "POST",
         headers,
-        body: JSON.stringify({
-          language_id: languageId,
-          source_code: body.source_code,
-          stdin,
-          compiler_options: "-lm -Wall"
-        })
+        body: JSON.stringify(submissionPayload)
       }
     );
 

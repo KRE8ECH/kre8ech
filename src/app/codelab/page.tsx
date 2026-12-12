@@ -20,6 +20,10 @@ import {
 import { CodeLabSubnav } from "@/components/codelab/CodeLabSubnav";
 import { DifficultyBadge } from "@/components/codelab/DifficultyBadge";
 import { cExercises } from "@/data/codelab/cExercises";
+import { pythonExercises } from "@/data/codelab/pythonExercises";
+import { pythonUniversitySyllabusExercises } from "@/data/codelab/pythonUniversitySyllabus";
+import { cppExercises } from "@/data/codelab/cppExercises";
+import { cppUniversitySyllabusExercises } from "@/data/codelab/cppUniversitySyllabus";
 import { htmlExercises } from "@/data/codelab/htmlExercises";
 import { cssExercises } from "@/data/codelab/cssExercises";
 import {
@@ -48,16 +52,27 @@ export default function CodeLabLandingPage() {
   const totalCollegeTopics = getTotalCollegeTopics();
   const totalCollegeQuestions = getTotalCollegeQuestions();
 
+  const allPythonExercises = [...pythonUniversitySyllabusExercises, ...pythonExercises];
+  const allCppExercises = [...cppUniversitySyllabusExercises, ...cppExercises];
+
   const totalCodingExercises =
-    cExercises.length + htmlExercises.length + cssExercises.length + totalCollegeQuestions;
+    cExercises.length +
+    allPythonExercises.length +
+    allCppExercises.length +
+    htmlExercises.length +
+    cssExercises.length +
+    totalCollegeQuestions;
 
   const completedMap = progress?.completedExercises || {};
   const attemptedMap = progress?.attemptedExercises || {};
 
   const cCompleted = cExercises.filter((e) => Boolean(completedMap[e.id])).length;
+  const pythonCompleted = allPythonExercises.filter((e) => Boolean(completedMap[e.id])).length;
+  const cppCompleted = allCppExercises.filter((e) => Boolean(completedMap[e.id])).length;
   const htmlCompleted = htmlExercises.filter((e) => Boolean(completedMap[e.id])).length;
   const cssCompleted = cssExercises.filter((e) => Boolean(completedMap[e.id])).length;
-  const totalCompleted = cCompleted + htmlCompleted + cssCompleted + collegeCompleted;
+  const totalCompleted =
+    cCompleted + pythonCompleted + cppCompleted + htmlCompleted + cssCompleted + collegeCompleted;
 
   const attemptedCount = Object.keys(attemptedMap).length;
   const successRate =
@@ -78,6 +93,30 @@ export default function CodeLabLandingPage() {
       completedCount: cCompleted,
       totalCount: cExercises.length,
       href: "/codelab/c",
+      icon: Terminal,
+      accentBg: "bg-amber-50 border-amber-200/70 text-amber-900"
+    },
+    {
+      title: "Python Programming",
+      description:
+        "Practice Python 3.12 fundamentals, loops, lists, dictionaries, functions, file handling, and OOP with live test-case validation.",
+      difficulty: "Beginner Friendly",
+      exerciseCount: `${allPythonExercises.length} Exercises`,
+      completedCount: pythonCompleted,
+      totalCount: allPythonExercises.length,
+      href: "/codelab/python",
+      icon: Terminal,
+      accentBg: "bg-amber-50 border-amber-200/70 text-amber-900"
+    },
+    {
+      title: "C++ Programming",
+      description:
+        "Build strong C++17 skills across cin/cout, arrays, STL, pointers, recursion, classes, inheritance, and polymorphism.",
+      difficulty: "Beginner Friendly",
+      exerciseCount: `${allCppExercises.length} Exercises`,
+      completedCount: cppCompleted,
+      totalCount: allCppExercises.length,
+      href: "/codelab/cpp",
       icon: Terminal,
       accentBg: "bg-amber-50 border-amber-200/70 text-amber-900"
     },

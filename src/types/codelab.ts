@@ -1,4 +1,4 @@
-export type CodeLabLanguage = "c" | "html" | "css" | "college";
+export type CodeLabLanguage = "c" | "python" | "cpp" | "html" | "css" | "college";
 
 export type DifficultyLevel = "Easy" | "Medium" | "Hard";
 

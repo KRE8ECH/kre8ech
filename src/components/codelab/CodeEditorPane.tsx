@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cpp } from "@codemirror/lang-cpp";
+import { python } from "@codemirror/lang-python";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
@@ -39,7 +40,7 @@ const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
 interface CodeEditorPaneProps {
   value: string;
   onChange: (nextValue: string) => void;
-  language: "c" | "html" | "css";
+  language: "c" | "python" | "cpp" | "html" | "css";
   fileName: string;
   minHeight?: string;
   height?: string;
@@ -72,8 +73,10 @@ export function CodeEditorPane({
 
   const extensions = useMemo(() => {
     const langExt =
-      language === "c"
+      language === "c" || language === "cpp"
         ? cpp()
+        : language === "python"
+        ? python()
         : language === "html"
         ? html({ autoCloseTags: true, matchClosingTags: true })
         : css();
@@ -202,7 +205,34 @@ export function CodeEditorPane({
   };
 
   const codingKeys: Array<{ label: string; insert: string; offset?: number; ariaLabel: string }> =
-    language === "c"
+    language === "python"
+      ? [
+          { label: "()", insert: "()", offset: 1, ariaLabel: "Insert parentheses" },
+          { label: "[]", insert: "[]", offset: 1, ariaLabel: "Insert square brackets" },
+          { label: "{}", insert: "{}", offset: 1, ariaLabel: "Insert curly braces" },
+          { label: ":", insert: ":", ariaLabel: "Insert colon" },
+          { label: "=", insert: "=", ariaLabel: "Insert equals" },
+          { label: '""', insert: '""', offset: 1, ariaLabel: "Insert double quotes" },
+          { label: "#", insert: "#", ariaLabel: "Insert hash comment" },
+          { label: "_", insert: "_", ariaLabel: "Insert underscore" },
+          { label: "\\n", insert: "\\n", ariaLabel: "Insert newline escape" },
+          { label: "Tab", insert: "    ", ariaLabel: "Insert 4-space indent" }
+        ]
+      : language === "cpp"
+      ? [
+          { label: "<<", insert: "<< ", ariaLabel: "Insert output stream operator" },
+          { label: ">>", insert: ">> ", ariaLabel: "Insert input stream operator" },
+          { label: "()", insert: "()", offset: 1, ariaLabel: "Insert parentheses" },
+          { label: "{}", insert: "{}", offset: 1, ariaLabel: "Insert curly braces" },
+          { label: "[]", insert: "[]", offset: 1, ariaLabel: "Insert square brackets" },
+          { label: ";", insert: ";", ariaLabel: "Insert semicolon" },
+          { label: "#", insert: "#", ariaLabel: "Insert hash" },
+          { label: "=", insert: "=", ariaLabel: "Insert equals" },
+          { label: '""', insert: '""', offset: 1, ariaLabel: "Insert double quotes" },
+          { label: "&", insert: "&", ariaLabel: "Insert ampersand" },
+          { label: "Tab", insert: "  ", ariaLabel: "Insert indent" }
+        ]
+      : language === "c"
       ? [
           { label: "()", insert: "()", offset: 1, ariaLabel: "Insert parentheses" },
           { label: "{}", insert: "{}", offset: 1, ariaLabel: "Insert curly braces" },
@@ -252,7 +282,7 @@ export function CodeEditorPane({
               {highlightedSeverity === "warning" ? "Warning" : "Error"} on Line {highlightedLine}
             </span>
           )}
-          <span className="hidden md:inline text-[11px] text-gray-500 font-medium">
+          <span className="hidden xl:inline text-[11px] text-gray-500 font-medium whitespace-nowrap">
             {onRunShortcut ? "Ctrl/Cmd + Enter to Run" : "Syntax Highlighted"}
           </span>
         </div>
