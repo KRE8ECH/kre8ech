@@ -97,6 +97,8 @@ interface IntegratedMultiLangWorkspaceProps {
   questionIndexLabel?: string;
   onOpenExerciseList?: () => void;
   isExerciseListOpen?: boolean;
+  layoutMode?: "split" | "stacked";
+  externalCodeRequest?: { code: string; token: number } | null;
 }
 
 /**
@@ -139,7 +141,9 @@ export function IntegratedMultiLangWorkspace({
   hasNext = false,
   questionIndexLabel,
   onOpenExerciseList,
-  isExerciseListOpen = false
+  isExerciseListOpen = false,
+  layoutMode = "split",
+  externalCodeRequest = null
 }: IntegratedMultiLangWorkspaceProps) {
   const fileName = language === "python" ? "main.py" : "main.cpp";
   const runCommand = language === "python" ? "python3 main.py" : "./main";
@@ -177,6 +181,11 @@ export function IntegratedMultiLangWorkspace({
   const resizeStartYRef = useRef<number>(0);
   const resizeStartHeightRef = useRef<number>(260);
 
+  // Editor height (resizable)
+  const [editorHeightPx, setEditorHeightPx] = useState<number>(
+    layoutMode === "stacked" ? 410 : 390
+  );
+
   // Reset per-question state when switching questions
   useEffect(() => {
     abortControllerRef.current?.abort();
@@ -193,6 +202,20 @@ export function IntegratedMultiLangWorkspace({
     setTestSummaryMsg(null);
     setTerminalTab("terminal");
   }, [question.id, initialSavedCode, question.starterCode]);
+
+  // Allow tutorial topic page examples to load cleanly into editor
+  useEffect(() => {
+    if (!externalCodeRequest) return;
+    abortControllerRef.current?.abort();
+    setCode(externalCodeRequest.code);
+    setAwaitingFreshInput(false);
+    setPendingInput("");
+    setLastRawError("");
+    setTerminalTab("terminal");
+    setIsTerminalCollapsed(false);
+    setMobileView("editor");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalCodeRequest?.token]);
 
   // Auto-scroll terminal when output or prompt updates
   useEffect(() => {
@@ -529,11 +552,21 @@ export function IntegratedMultiLangWorkspace({
         ))}
       </div>
 
-      {/* Main Split Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* LEFT PANEL: PROBLEM STATEMENT */}
+      {/* Main Workspace (Split or Full-Width Stacked) */}
+      <div
+        className={
+          layoutMode === "stacked"
+            ? "flex flex-col gap-5"
+            : "grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+        }
+      >
+        {/* LEFT / TOP PANEL: PROBLEM STATEMENT */}
         <section
-          className={`lg:col-span-5 bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto ${
+          className={`${
+            layoutMode === "stacked"
+              ? "w-full"
+              : "lg:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+          } bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-xs space-y-4 ${
             mobileView === "problem" ? "block" : "hidden lg:block"
           }`}
         >
@@ -551,34 +584,38 @@ export function IntegratedMultiLangWorkspace({
             <h2 className="text-xl sm:text-2xl font-black text-[#202124] leading-snug">
               {question.title}
             </h2>
-            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+            <p className="text-sm sm:text-[15px] text-[#202124] leading-relaxed whitespace-pre-line">
               {renderInlineFormatted(question.problemDescription)}
             </p>
           </div>
 
           {question.conceptTested && (
             <div className="px-3.5 py-2.5 rounded-2xl bg-[#FFF9E8] border border-amber-200/70">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 block">
                 Concept Tested
               </span>
-              <p className="text-xs font-semibold text-[#202124] mt-0.5">
+              <p className="text-[13px] sm:text-sm font-semibold text-[#202124] mt-0.5">
                 {renderInlineFormatted(question.conceptTested)}
               </p>
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="p-3 rounded-2xl bg-gray-50 border border-gray-100">
-              <h3 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-200/70">
+              <h3 className="text-[11px] font-black uppercase tracking-wider text-gray-600 mb-1">
                 Input Format
               </h3>
-              <p className="text-xs text-gray-700">{renderInlineFormatted(question.inputFormat)}</p>
+              <p className="text-[13px] sm:text-sm text-[#202124] leading-relaxed">
+                {renderInlineFormatted(question.inputFormat)}
+              </p>
             </div>
-            <div className="p-3 rounded-2xl bg-gray-50 border border-gray-100">
-              <h3 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-0.5">
+            <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-200/70">
+              <h3 className="text-[11px] font-black uppercase tracking-wider text-gray-600 mb-1">
                 Output Format
               </h3>
-              <p className="text-xs text-gray-700">{renderInlineFormatted(question.outputFormat)}</p>
+              <p className="text-[13px] sm:text-sm text-[#202124] leading-relaxed">
+                {renderInlineFormatted(question.outputFormat)}
+              </p>
             </div>
           </div>
 
@@ -645,10 +682,10 @@ export function IntegratedMultiLangWorkspace({
           {/* Constraints */}
           {question.constraints.length > 0 && (
             <div className="space-y-1.5">
-              <h3 className="text-[10px] font-black uppercase tracking-wider text-gray-500">
+              <h3 className="text-xs font-black uppercase tracking-wider text-gray-600">
                 Constraints
               </h3>
-              <ul className="list-disc pl-5 text-xs text-gray-600 space-y-1">
+              <ul className="list-disc pl-5 text-[13px] sm:text-sm text-gray-800 space-y-1">
                 {question.constraints.map((c, i) => (
                   <li key={i}>{renderInlineFormatted(c)}</li>
                 ))}
@@ -723,9 +760,11 @@ export function IntegratedMultiLangWorkspace({
           </div>
         </section>
 
-        {/* RIGHT PANEL: EDITOR + INTEGRATED INLINE TERMINAL */}
+        {/* RIGHT / FULL-WIDTH PANEL: EDITOR + INTEGRATED INLINE TERMINAL */}
         <section
-          className={`lg:col-span-7 flex flex-col gap-3 min-w-0 ${
+          className={`${
+            layoutMode === "stacked" ? "w-full" : "lg:col-span-7"
+          } flex flex-col gap-3 min-w-0 ${
             mobileView === "problem" ? "hidden lg:flex" : "flex"
           }`}
         >
@@ -736,13 +775,33 @@ export function IntegratedMultiLangWorkspace({
               onChange={setCode}
               language={language}
               fileName={fileName}
-              height="390px"
-              minHeight="280px"
+              height={`${editorHeightPx}px`}
+              minHeight="260px"
               onRunShortcut={handleRunCode}
               highlightedLine={diagnostic?.line ?? null}
               highlightedSeverity={diagnostic?.severity ?? "error"}
               rightHeaderSlot={
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="hidden sm:inline-flex items-center bg-white border border-gray-200 rounded-full px-1 py-0.5 text-[10px] font-bold text-gray-600">
+                    <button
+                      type="button"
+                      onClick={() => setEditorHeightPx((h) => Math.max(260, h - 50))}
+                      className="px-1.5 py-0.5 hover:text-[#202124]"
+                      title="Compact editor height"
+                      aria-label="Decrease editor height"
+                    >
+                      -H
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditorHeightPx((h) => Math.min(680, h + 50))}
+                      className="px-1.5 py-0.5 hover:text-[#202124]"
+                      title="Expand editor height"
+                      aria-label="Increase editor height"
+                    >
+                      +H
+                    </button>
+                  </div>
                   <button
                     type="button"
                     onClick={handleSave}

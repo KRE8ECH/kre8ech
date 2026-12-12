@@ -90,6 +90,8 @@ interface IntegratedCWorkspaceProps {
   hasPrev?: boolean;
   hasNext?: boolean;
   allowManualComplete?: boolean;
+  layoutMode?: "split" | "stacked";
+  externalCodeRequest?: { code: string; token: number } | null;
 }
 
 interface TerminalSessionEntry {
@@ -136,7 +138,9 @@ export function IntegratedCWorkspace({
   onNextQuestion,
   hasPrev = false,
   hasNext = false,
-  allowManualComplete = false
+  allowManualComplete = false,
+  layoutMode = "split",
+  externalCodeRequest = null
 }: IntegratedCWorkspaceProps) {
   // Editor state + fresh stdin state (never prefilled or reused across runs)
   const [code, setCode] = useState<string>(question.starterCode);
@@ -261,6 +265,20 @@ export function IntegratedCWorkspace({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
+
+  // Allow parent topic tutorials to load an example directly into the editor
+  useEffect(() => {
+    if (!externalCodeRequest) return;
+    if (isRunning) {
+      interactiveRunnerRef.current?.stop();
+    }
+    setCode(externalCodeRequest.code);
+    setCompilerReport(null);
+    setTerminalTab("terminal");
+    setIsTerminalCollapsed(false);
+    setMobileView("editor");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalCodeRequest?.token]);
 
   // Keep unified terminal scrolled to newest session output
   useEffect(() => {
@@ -799,14 +817,22 @@ export function IntegratedCWorkspace({
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div
+        className={
+          layoutMode === "stacked"
+            ? "flex flex-col gap-5"
+            : "grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
+        }
+      >
       {/* =========================================================
-          LEFT PANEL: PROBLEM DESCRIPTION, EXAMPLES, HINTS, SOLUTION
+          LEFT / TOP PANEL: PROBLEM DESCRIPTION, EXAMPLES, HINTS, SOLUTION
           ========================================================= */}
       <div
         className={`${
           mobileView === "problem" ? "flex" : "hidden"
-        } lg:flex lg:col-span-5 bg-white rounded-3xl border border-gray-200/80 p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] flex-col justify-between space-y-5`}
+        } lg:flex ${
+          layoutMode === "stacked" ? "w-full" : "lg:col-span-5"
+        } bg-white rounded-3xl border border-gray-200/80 p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] flex-col justify-between space-y-5`}
       >
         <div className="space-y-4">
           {/* Top Metadata Badges & Prev/Next Controls */}
@@ -890,41 +916,41 @@ export function IntegratedCWorkspace({
 
           {/* Problem Tab */}
           {problemTab === "problem" && (
-            <div className="space-y-4 text-xs sm:text-sm text-gray-700">
+            <div className="space-y-4 text-sm sm:text-[15px] text-[#202124]">
               <div>
-                <h3 className="text-[11px] font-black uppercase tracking-wider text-gray-400 mb-1">
+                <h3 className="text-xs font-black uppercase tracking-wider text-gray-600 mb-1.5">
                   Problem Statement
                 </h3>
-                <p className="leading-relaxed whitespace-pre-line">
+                <p className="leading-relaxed whitespace-pre-line text-[#202124]">
                   {question.problemDescription}
                 </p>
               </div>
 
               {question.conceptTested && (
-                <div className="px-3 py-2 rounded-2xl bg-[#FFF9E8] border border-amber-200/70">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+                <div className="px-3.5 py-2.5 rounded-2xl bg-[#FFF9E8] border border-amber-200/70">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 block">
                     Concept Tested
                   </span>
-                  <p className="text-xs font-semibold text-[#202124] mt-0.5">
+                  <p className="text-[13px] sm:text-sm font-semibold text-[#202124] mt-0.5">
                     {question.conceptTested}
                   </p>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-2.5">
-                <div className="p-3 rounded-2xl bg-gray-50/90 border border-gray-100">
-                  <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-2xl bg-gray-50/90 border border-gray-200/70">
+                  <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-600 mb-1">
                     Input Format
                   </h4>
-                  <p className="text-xs text-gray-700 whitespace-pre-line">
+                  <p className="text-[13px] sm:text-sm text-[#202124] whitespace-pre-line leading-relaxed">
                     {question.inputFormat}
                   </p>
                 </div>
-                <div className="p-3 rounded-2xl bg-gray-50/90 border border-gray-100">
-                  <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-0.5">
+                <div className="p-3.5 rounded-2xl bg-gray-50/90 border border-gray-200/70">
+                  <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-600 mb-1">
                     Output Format
                   </h4>
-                  <p className="text-xs text-gray-700 whitespace-pre-line">
+                  <p className="text-[13px] sm:text-sm text-[#202124] whitespace-pre-line leading-relaxed">
                     {question.outputFormat}
                   </p>
                 </div>
@@ -932,7 +958,7 @@ export function IntegratedCWorkspace({
 
               {question.examples.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-400">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-gray-600">
                     Examples
                   </h4>
                   {question.examples.map((ex, idx) => (
@@ -996,10 +1022,10 @@ export function IntegratedCWorkspace({
 
               {question.constraints.length > 0 && (
                 <div>
-                  <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-400 mb-1">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-gray-600 mb-1.5">
                     Constraints
                   </h4>
-                  <ul className="space-y-1 text-xs text-gray-600">
+                  <ul className="space-y-1.5 text-[13px] sm:text-sm text-[#202124]">
                     {question.constraints.map((c, idx) => (
                       <li key={idx} className="flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F6C900] shrink-0" />
@@ -1179,7 +1205,9 @@ export function IntegratedCWorkspace({
         }}
         className={`${
           mobileView === "editor" || mobileView === "terminal" ? "flex" : "hidden"
-        } lg:flex lg:col-span-7 bg-white rounded-3xl border border-gray-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden flex-col`}
+        } lg:flex ${
+          layoutMode === "stacked" ? "w-full" : "lg:col-span-7"
+        } bg-white rounded-3xl border border-gray-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden flex-col`}
       >
         {/* Top Integrated Action Bar (Desktop; mobile uses sticky bar above) */}
         <div className="hidden lg:flex px-4 py-2.5 bg-[#FAF9F5] border-b border-gray-200 flex-wrap items-center justify-between gap-2">
