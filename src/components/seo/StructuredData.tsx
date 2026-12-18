@@ -16,20 +16,27 @@ export default function StructuredData() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "EducationalOrganization",
+        "@type": ["Organization", "EducationalOrganization"],
         "@id": `${SITE_URL}/#organization`,
         name: SITE_NAME,
+        alternateName: "KRE8ECH — LEARN • BUILD • INNOVATE",
         url: SITE_URL,
         logo: {
           "@type": "ImageObject",
           url: `${SITE_URL}/images/kre8ech-logo-full.png`
         },
-        description: DEFAULT_DESCRIPTION,
+        description:
+          "KRE8ECH is a student-focused technology and innovation initiative founded by Kartik Goyal and based in Gurugram, Haryana, India. It aims to empower school students through AI awareness, emerging technology education, problem-solving, hackathon exposure and practical project-building experiences.",
         email: OFFICIAL_EMAIL,
         telephone: OFFICIAL_PHONE,
+        founder: {
+          "@type": "Person",
+          name: "Kartik Goyal"
+        },
         address: {
           "@type": "PostalAddress",
-          addressRegion: "Delhi NCR",
+          addressLocality: "Gurugram",
+          addressRegion: "Haryana",
           addressCountry: "IN"
         },
         areaServed: "IN"

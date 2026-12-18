@@ -43,6 +43,22 @@ export default function Footer() {
               <span>Cohorts starting for Class 9 onwards</span>
             </div>
 
+            {/* Official Organization Identity */}
+            <div className="pt-2 text-xs text-gray-300 space-y-1 border-t border-gray-800/80 max-w-sm">
+              <p className="font-bold text-white">KRE8ECH • Founded by Kartik Goyal</p>
+              <p className="text-gray-400">
+                Gurugram, Haryana, India •{" "}
+                <span className="text-[#F6C900] font-semibold">Udyam MSME Registered</span>
+              </p>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1 text-[#F6C900] hover:underline font-semibold pt-0.5"
+              >
+                <span>About KRE8ECH</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </Link>
+            </div>
+
             {/* Direct Contact Details */}
             <div className="pt-3 space-y-2.5 text-xs text-gray-300">
               <div className="flex items-center gap-2.5">

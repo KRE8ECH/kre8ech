@@ -3,29 +3,48 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Compass,
-  Sparkles,
-  Trophy,
   CheckCircle2,
-  Users,
-  Target,
+  ArrowRight,
+  Cpu,
   Rocket,
-  ArrowRight
+  Trophy,
+  Building2,
+  MapPin,
+  Mail,
+  Globe,
+  UserCheck,
+  ShieldCheck
 } from "lucide-react";
 import {
-  LaptopSticker,
-  RocketSticker,
-  TrophySticker,
-  LightbulbSticker
+  TrophySticker
 } from "@/components/stickers/TechStickers";
 import { AboutStoryIllustration2D } from "@/components/illustrations/CapablStyle2DIllustrations";
 import { buildPageMetadata } from "@/lib/seo";
+import {
+  FOUNDER_NAME,
+  OFFICIAL_EMAIL,
+  ORG_LOCATION,
+  ORG_REGISTRATION_AUTHORITY,
+  ORG_REGISTRATION_STATUS,
+  ORGANIZATION_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL
+} from "@/lib/siteConfig";
 
 export const metadata = buildPageMetadata({
-  title: "About KRE8ECH — Student Coding, AI & Builder Initiative",
+  title: "About KRE8ECH | Founded by Kartik Goyal",
+  absoluteTitle: true,
   description:
-    "Discover why we started KRE8ECH to help school students transition from passive tech users to confident creators building AI apps, websites, and hackathon MVPs.",
+    "Learn about KRE8ECH, its founder Kartik Goyal, its mission, Udyam MSME registration and its work in AI awareness, student innovation and technology project building.",
   path: "/about",
-  keywords: ["About KRE8ECH", "Student Innovation Initiative India"]
+  keywords: [
+    "About KRE8ECH",
+    "Kartik Goyal",
+    "KRE8ECH Gurugram",
+    "Udyam MSME Registered",
+    "Student Innovation Initiative India"
+  ]
 });
 
 export default function AboutPage() {
@@ -45,12 +64,27 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-xl font-bold text-gray-800">
-              LEARN • BUILD • INNOVATE
+              {SITE_TAGLINE}
             </p>
 
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              KRE8ECH is a student-focused technology, innovation, and project-building initiative designed to help young minds make the leap from passive technology consumers to active digital creators.
+              {ORGANIZATION_DESCRIPTION}
             </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-[#202124]">
+                <UserCheck className="w-3.5 h-3.5 text-amber-600" />
+                <span>Founded by {FOUNDER_NAME}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-[#202124]">
+                <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                <span>{ORG_LOCATION}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
+                <span>{ORG_REGISTRATION_STATUS}</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -97,7 +131,7 @@ export default function AboutPage() {
               <div className="py-2 px-4 bg-gray-50/80 rounded-2xl border border-gray-100 flex items-center justify-center">
                 <Image
                   src="/images/kre8ech-logo-light.png"
-                  alt="KRE8ECH Official Brand"
+                  alt="KRE8ECH Official Logo — Learn Build Innovate"
                   width={180}
                   height={50}
                   className="h-9 w-auto object-contain"
@@ -105,7 +139,7 @@ export default function AboutPage() {
               </div>
 
               <div className="space-y-2 text-left">
-                <h4 className="text-sm font-black text-[#202124]">Core Tenets</h4>
+                <h3 className="text-sm font-black text-[#202124]">Core Tenets</h3>
                 <div className="space-y-2 text-xs text-gray-700">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -130,6 +164,149 @@ export default function AboutPage() {
                 <span className="text-xs font-semibold text-gray-400">
                   Initiative for School Students (Class 9 onwards)
                 </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Founder, Mission & What KRE8ECH Does */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-5 bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border border-amber-200/70 shadow-sm space-y-4">
+            <span className="text-[11px] font-black uppercase text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60 inline-block">
+              Founder &amp; Leadership
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#202124] tracking-tight">
+              Founder: {FOUNDER_NAME}
+            </h2>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              KRE8ECH was founded by <strong>{FOUNDER_NAME}</strong> in {ORG_LOCATION} to bridge the gap between textbook computer theory and practical problem-solving for school students.
+            </p>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              Our mission and vision focus on empowering young learners with AI awareness, foundational programming skills, and the confidence to transform everyday ideas into working technology prototypes and hackathon solutions.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200/60 flex items-center justify-center">
+                <Cpu className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-black text-[#202124]">
+                AI &amp; Technology Education
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Structured AI awareness, modern developer tooling, and interactive coding practice through KRE8ECH CodeLab and guided cohorts.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200/60 flex items-center justify-center">
+                <Rocket className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-black text-[#202124]">
+                Student Innovation &amp; Building
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Practical project-building sprints where students go from identifying real problems to designing interfaces and shipping functional software MVPs.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200/60 flex items-center justify-center">
+                <Trophy className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-black text-[#202124]">
+                Hackathon Awareness &amp; Exposure
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Team-based problem discovery, live product pitching, and offline hackathon preparation designed to build stage confidence.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Official Organization Information & Udyam MSME Registration */}
+      <section id="organization-details" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200/80 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="text-[11px] font-black uppercase text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60 inline-block">
+                Official Organization Profile
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#202124] tracking-tight">
+                Verified Organization &amp; Registration Details
+              </h2>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                KRE8ECH holds <strong>{ORG_REGISTRATION_STATUS}</strong> status under the{" "}
+                <strong>{ORG_REGISTRATION_AUTHORITY}</strong> and operates out of {ORG_LOCATION}.
+              </p>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#121316] text-white text-xs font-bold">
+                <ShieldCheck className="w-4 h-4 text-[#F6C900]" />
+                <span>{ORG_REGISTRATION_STATUS} • Government of India</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <Building2 className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Organization Name</span>
+                </div>
+                <p className="text-sm font-black text-[#202124]">{SITE_NAME}</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <UserCheck className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Founded By</span>
+                </div>
+                <p className="text-sm font-black text-[#202124]">{FOUNDER_NAME}</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Based In</span>
+                </div>
+                <p className="text-sm font-black text-[#202124]">{ORG_LOCATION}</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Registration</span>
+                </div>
+                <p className="text-sm font-black text-[#202124]">{ORG_REGISTRATION_STATUS}</p>
+                <p className="text-[11px] text-gray-500">{ORG_REGISTRATION_AUTHORITY}</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <Globe className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Official Website</span>
+                </div>
+                <a
+                  href={SITE_URL}
+                  className="text-sm font-black text-[#202124] hover:text-amber-700 underline decoration-[#F6C900] underline-offset-4 break-all"
+                >
+                  {SITE_URL}
+                </a>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-gray-100 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <Mail className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Official Email</span>
+                </div>
+                <a
+                  href={`mailto:${OFFICIAL_EMAIL}`}
+                  className="text-sm font-black text-[#202124] hover:text-amber-700 underline decoration-[#F6C900] underline-offset-4 break-all"
+                >
+                  {OFFICIAL_EMAIL}
+                </a>
               </div>
             </div>
           </div>

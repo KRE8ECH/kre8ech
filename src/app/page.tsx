@@ -487,6 +487,16 @@ export default function HomePage() {
                 🎯 Class 9 Onwards
               </span>
             </div>
+
+            <div className="pt-1">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#202124] hover:text-amber-700 underline decoration-[#F6C900] decoration-2 underline-offset-4 transition-colors"
+              >
+                <span>About KRE8ECH — Founded by Kartik Goyal in Gurugram</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
           {/* Right Column: Students Collaboration Illustration (Sticker Style - Seamless with Background) */}
@@ -1198,7 +1208,7 @@ export default function HomePage() {
                 <div className="py-2.5 px-4 bg-gray-50/80 rounded-2xl border border-gray-100 flex items-center justify-center gap-2">
                   <Image
                     src="/images/kre8ech-wings.png"
-                    alt="KRE8ECH"
+                    alt="KRE8ECH Official Emblem Logo"
                     width={36}
                     height={22}
                     className="h-6 w-auto object-contain"

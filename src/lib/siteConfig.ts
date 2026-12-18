@@ -3,11 +3,19 @@ export const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "KRE8ECH";
-export const SITE_TAGLINE = "Learn • Build • Innovate";
+export const SITE_TAGLINE = "LEARN • BUILD • INNOVATE";
 export const DEFAULT_TITLE =
-  "KRE8ECH — Learn • Build • Innovate | Student AI, Coding & Hackathon Initiative";
+  "KRE8ECH | Student Innovation, AI & Technology Education";
 export const DEFAULT_DESCRIPTION =
-  "Helping school and college students transition from technology consumers to creative technology builders through the Four-Week Builder Program, Hackready Workshop, AI/web projects, and live hackathons.";
+  "KRE8ECH is a student-focused technology and innovation initiative founded by Kartik Goyal in Gurugram, India. Explore AI, hackathons, problem-solving and project building.";
+
+export const FOUNDER_NAME = "Kartik Goyal";
+export const ORG_LOCATION = "Gurugram, Haryana, India";
+export const ORG_REGISTRATION_STATUS = "Udyam MSME Registered";
+export const ORG_REGISTRATION_AUTHORITY =
+  "Ministry of Micro, Small and Medium Enterprises, Government of India";
+export const ORGANIZATION_DESCRIPTION =
+  "KRE8ECH is a student-focused technology and innovation initiative founded by Kartik Goyal and based in Gurugram, Haryana, India. It aims to empower school students through AI awareness, emerging technology education, problem-solving, hackathon exposure and practical project-building experiences.";
 
 export const OFFICIAL_EMAIL = "kre8ech@gmail.com";
 export const OFFICIAL_PHONE = "+91 98757 21958";

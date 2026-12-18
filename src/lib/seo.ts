@@ -12,6 +12,7 @@ interface BuildPageMetadataInput {
   keywords?: string[];
   noIndex?: boolean;
   ogImage?: string;
+  absoluteTitle?: boolean;
 }
 
 /**
@@ -24,13 +25,14 @@ export function buildPageMetadata({
   path,
   keywords = [],
   noIndex = false,
-  ogImage = DEFAULT_OG_IMAGE
+  ogImage = DEFAULT_OG_IMAGE,
+  absoluteTitle = false
 }: BuildPageMetadataInput): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const fullUrl = `${SITE_URL}${normalizedPath === "/" ? "" : normalizedPath}`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords: [
       "KRE8ECH",
