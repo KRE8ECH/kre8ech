@@ -36,9 +36,11 @@ import {
 } from "@/types/codelab";
 import {
   clearExerciseSavedCode,
+  getActiveStudentProfile,
   recordExerciseAttempt,
   saveExerciseWorkspaceCode
 } from "@/lib/codelab/storage";
+import { outputsMatch } from "@/lib/codelab/validators";
 import { showKre8Toast } from "@/components/ui/MotionFeedbackProvider";
 import {
   evaluateManagedLanguageTestCases,
@@ -303,16 +305,32 @@ export function IntegratedMultiLangWorkspace({
         showToast("Program executed successfully!", "success");
       }
 
-      if (!question.hideTestCasesButton) {
+      if (!question.hideTestCasesButton && getActiveStudentProfile().isAuthenticated) {
+        const hasTests = question.testCases.length > 0;
+        const codeWasEdited = code.trim() !== question.starterCode.trim();
+        const matchesExpected = hasTests
+          ? question.testCases.some(
+              (tc) =>
+                outputsMatch(result.stdout, tc.expectedStdout) &&
+                (tc.stdin.trim() === "" ||
+                  tc.stdin.trim() === stdinValue.trim())
+            )
+          : codeWasEdited || result.stdout.trim().length > 0;
+        const didSolve = result.success && matchesExpected;
+
         recordExerciseAttempt({
           id: question.id,
           track: language,
           title: question.title,
           topic: question.topic,
           difficulty: question.difficulty,
-          passed: false
+          passed: didSolve
         });
         onProgressUpdated();
+
+        if (didSolve) {
+          showToast("Exercise marked as Solved in My Progress!", "success");
+        }
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
@@ -385,8 +403,12 @@ export function IntegratedMultiLangWorkspace({
   };
 
   const handleSave = () => {
+    if (!getActiveStudentProfile().isAuthenticated) {
+      showToast("Sign in or register to save your progress.", "info");
+      return;
+    }
     saveExerciseWorkspaceCode(question.id, { code });
-    showToast("Code saved locally.");
+    showToast("Code saved to your student account.");
   };
 
   const handleRunTests = async () => {

@@ -49,15 +49,31 @@ export const getActiveStudentProfile = (): {
   return {
     isAuthenticated: false,
     student: null,
-    storageKey: `${BASE_PROGRESS_KEY}__guest`,
-    displayLabel: "Guest Session (Saved Locally)"
+    storageKey: "",
+    displayLabel: "Guest Mode (Progress Not Saved)"
   };
+};
+
+const emitProgressChange = (): void => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("kre8ech-codelab-progress-change"));
+  }
 };
 
 export const getCodeLabProgress = (): CodeLabProgress => {
   if (typeof window === "undefined") return emptyProgress();
   try {
-    const { storageKey } = getActiveStudentProfile();
+    // Clean up any legacy guest progress key so unauthenticated runs never leak into My Progress
+    const legacyGuestKey = `${BASE_PROGRESS_KEY}__guest`;
+    if (localStorage.getItem(legacyGuestKey) !== null) {
+      localStorage.removeItem(legacyGuestKey);
+    }
+
+    const { isAuthenticated, storageKey } = getActiveStudentProfile();
+    if (!isAuthenticated || !storageKey) {
+      return emptyProgress();
+    }
+
     const raw = localStorage.getItem(storageKey);
     if (!raw) return emptyProgress();
     const parsed = JSON.parse(raw) as Partial<CodeLabProgress>;
@@ -80,8 +96,11 @@ export const getCodeLabProgress = (): CodeLabProgress => {
 export const saveCodeLabProgress = (progress: CodeLabProgress): void => {
   if (typeof window === "undefined") return;
   try {
-    const { storageKey } = getActiveStudentProfile();
+    const { isAuthenticated, storageKey } = getActiveStudentProfile();
+    // Never persist progress for unauthenticated / guest sessions
+    if (!isAuthenticated || !storageKey) return;
     localStorage.setItem(storageKey, JSON.stringify(progress));
+    emitProgressChange();
   } catch (err) {
     console.error("Failed to save CodeLab progress:", err);
   }
@@ -119,6 +138,7 @@ export const saveExerciseWorkspaceCode = (
   exerciseId: string,
   payload: Omit<SavedWorkspaceCode, "updatedAt">
 ): CodeLabProgress => {
+  if (!getActiveStudentProfile().isAuthenticated) return emptyProgress();
   const progress = getCodeLabProgress();
   const updated: CodeLabProgress = {
     ...progress,
@@ -136,6 +156,7 @@ export const saveExerciseWorkspaceCode = (
 };
 
 export const clearExerciseSavedCode = (exerciseId: string): CodeLabProgress => {
+  if (!getActiveStudentProfile().isAuthenticated) return emptyProgress();
   const progress = getCodeLabProgress();
   const nextSaved = { ...progress.savedCode };
   delete nextSaved[exerciseId];
@@ -159,6 +180,7 @@ export const recordExerciseAttempt = (params: {
   unitId?: string;
   topicId?: string;
 }): CodeLabProgress => {
+  if (!getActiveStudentProfile().isAuthenticated) return emptyProgress();
   const progress = getCodeLabProgress();
   const nowIso = new Date().toISOString();
   const prevAttempt = progress.attemptedExercises[params.id];
@@ -259,6 +281,7 @@ export const toggleCollegeQuestionCompleted = (params: {
   topic: string;
   difficulty: AnyDifficultyLevel;
 }): CodeLabProgress => {
+  if (!getActiveStudentProfile().isAuthenticated) return emptyProgress();
   const progress = getCodeLabProgress();
   const exists = Boolean(progress.collegeCompletedQuestions[params.id]);
   const nextCollegeCompleted = { ...progress.collegeCompletedQuestions };
@@ -313,6 +336,7 @@ export const touchExerciseOpened = (params: {
   unitId?: string;
   topicId?: string;
 }): CodeLabProgress => {
+  if (!getActiveStudentProfile().isAuthenticated) return emptyProgress();
   const progress = getCodeLabProgress();
   const isDone =
     params.track === "college"

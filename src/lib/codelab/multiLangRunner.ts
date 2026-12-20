@@ -76,17 +76,19 @@ const mapJudge0Response = (
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const POLL_BACKOFF_MS = [250, 400, 550, 750, 900];
+
 const pollJudge0Token = async (
   baseUrl: string,
   token: string,
   providerLabel: string,
   signal?: AbortSignal
 ): Promise<CExecutionResult> => {
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     if (signal?.aborted) {
       throw new DOMException("Execution stopped by user.", "AbortError");
     }
-    await sleep(850);
+    await sleep(POLL_BACKOFF_MS[Math.min(attempt, POLL_BACKOFF_MS.length - 1)]);
     if (signal?.aborted) {
       throw new DOMException("Execution stopped by user.", "AbortError");
     }
@@ -112,6 +114,73 @@ const pollJudge0Token = async (
     provider: providerLabel
   };
 };
+
+async function executeManagedBatch(
+  language: ManagedCodeLanguage,
+  sourceCode: string,
+  stdins: string[]
+): Promise<CExecutionResult[] | null> {
+  if (stdins.length === 0 || stdins.length > 12) return null;
+
+  const languageId = JUDGE0_LANGUAGE_IDS[language];
+  const encodedSource = encodeBase64Utf8(sourceCode);
+  const submissions = stdins.map((stdin) => {
+    const item: Record<string, unknown> = {
+      language_id: languageId,
+      source_code: encodedSource,
+      stdin: encodeBase64Utf8(stdin),
+      cpu_time_limit: 5,
+      wall_time_limit: 10,
+      memory_limit: 128000
+    };
+    if (language === "cpp") {
+      item.compiler_options = "-std=c++17 -O2 -Wall";
+    }
+    return item;
+  });
+
+  const useProxy = shouldTryEdgeProxy();
+  const createUrl = useProxy
+    ? PROXY_EXECUTE_ENDPOINT
+    : `${DEFAULT_JUDGE0_URL}/submissions/batch?base64_encoded=true`;
+
+  try {
+    const createRes = await fetch(createUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ submissions })
+    });
+    if (!createRes.ok) return null;
+
+    const tokenList = (await createRes.json()) as Array<{ token?: string }>;
+    if (!Array.isArray(tokenList) || tokenList.length !== stdins.length) return null;
+    const tokens = tokenList.map((t) => t.token).filter(Boolean) as string[];
+    if (tokens.length !== stdins.length) return null;
+
+    const joined = tokens.join(",");
+    const pollUrl = useProxy
+      ? `${PROXY_EXECUTE_ENDPOINT}?tokens=${encodeURIComponent(joined)}`
+      : `${DEFAULT_JUDGE0_URL}/submissions/batch?tokens=${encodeURIComponent(joined)}&base64_encoded=true&fields=token,status,stdout,stderr,compile_output,message,time,memory`;
+    const providerLabel = useProxy
+      ? `KRE8ECH Sandbox (${LANGUAGE_LABELS[language]} Batch)`
+      : `Judge0 CE (${LANGUAGE_LABELS[language]} Batch)`;
+
+    for (let attempt = 0; attempt < 16; attempt++) {
+      await sleep(POLL_BACKOFF_MS[Math.min(attempt, POLL_BACKOFF_MS.length - 1)]);
+      const pollRes = await fetch(pollUrl, { method: "GET" });
+      if (!pollRes.ok) continue;
+      const pollData = (await pollRes.json()) as { submissions?: Judge0RawResponse[] };
+      const items = pollData.submissions;
+      if (!Array.isArray(items) || items.length !== stdins.length) continue;
+      if (items.every((item) => item && item.status && item.status.id > 2)) {
+        return items.map((item) => mapJudge0Response(item, providerLabel));
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Detects whether a Python 3 or C++17 source file reads standard input.
@@ -197,7 +266,7 @@ export async function executeManagedLanguageCode(
         if (data.status) {
           return mapJudge0Response(data, `KRE8ECH Sandbox (${LANGUAGE_LABELS[language]})`);
         }
-      } else if (proxyRes.status === 404 || proxyRes.status === 405 || proxyRes.status === 400) {
+      } else if (proxyRes.status === 404 || proxyRes.status === 405) {
         cachedProxyUnavailable = true;
       }
     } catch (err) {
@@ -283,6 +352,70 @@ export async function evaluateManagedLanguageTestCases(
       providerError: "No test cases defined for this exercise.",
       results: []
     };
+  }
+
+  // Fast path: submit all test cases in one Judge0 batch request
+  if (testCases.length > 1 && testCases.length <= 12) {
+    const batchResults = await executeManagedBatch(
+      language,
+      sourceCode,
+      testCases.map((tc) => tc.stdin)
+    );
+    if (batchResults) {
+      const firstBatch = batchResults[0];
+      if (
+        firstBatch.statusId === 6 ||
+        (language === "python" &&
+          /SyntaxError:|IndentationError:/.test(firstBatch.stderr))
+      ) {
+        const firstTc = testCases[0];
+        return {
+          allPassed: false,
+          compileError:
+            firstBatch.compileOutput || firstBatch.stderr || "Syntax / Compilation Error",
+          providerError: null,
+          results: [
+            {
+              testCaseId: firstTc.id,
+              label: firstTc.label,
+              stdin: firstTc.stdin,
+              expectedStdout: firstTc.expectedStdout,
+              actualStdout: "",
+              passed: false,
+              statusDescription: firstBatch.statusDescription,
+              compileOutput: firstBatch.compileOutput,
+              stderr: firstBatch.stderr,
+              time: firstBatch.time,
+              isHidden: firstTc.isHidden
+            }
+          ]
+        };
+      }
+
+      const mappedResults: CTestRunResult[] = testCases.map((tc, i) => {
+        const r = batchResults[i];
+        return {
+          testCaseId: tc.id,
+          label: tc.label,
+          stdin: tc.stdin,
+          expectedStdout: tc.expectedStdout,
+          actualStdout: r.stdout,
+          passed: r.success && outputsMatch(r.stdout, tc.expectedStdout),
+          statusDescription: r.statusDescription,
+          compileOutput: r.compileOutput,
+          stderr: r.stderr,
+          time: r.time,
+          isHidden: tc.isHidden
+        };
+      });
+
+      return {
+        allPassed: mappedResults.every((r) => r.passed),
+        compileError: null,
+        providerError: null,
+        results: mappedResults
+      };
+    }
   }
 
   const firstTc = testCases[0];

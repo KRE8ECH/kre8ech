@@ -43,17 +43,20 @@ import {
 } from "@/types/codelab";
 import { evaluateCTestCases } from "@/lib/codelab/cRunner";
 import {
+  codeLikelyNeedsInteractiveStdin,
   InteractiveCRunner,
   InteractiveCStage
 } from "@/lib/codelab/interactiveCRunner";
 import {
   clearExerciseSavedCode,
+  getActiveStudentProfile,
   getCodeLabProgress,
   recordExerciseAttempt,
   saveExerciseWorkspaceCode,
   toggleCollegeQuestionCompleted,
   touchExerciseOpened
 } from "@/lib/codelab/storage";
+import { outputsMatch } from "@/lib/codelab/validators";
 
 export interface IntegratedCQuestionData {
   id: string;
@@ -223,12 +226,25 @@ export function IntegratedCWorkspace({
     };
   }, []);
 
-  // Clean up interactive C worker on unmount
+  // Pre-warm the shared C WASM runtime in the background and detach (do not kill) on unmount
   useEffect(() => {
+    if (!interactiveRunnerRef.current) {
+      interactiveRunnerRef.current = new InteractiveCRunner();
+    }
+    const runner = interactiveRunnerRef.current;
+    const initialNeedsAsyncify = codeLikelyNeedsInteractiveStdin(
+      question.starterCode
+    );
+    const timer = window.setTimeout(() => {
+      runner.prewarm(initialNeedsAsyncify);
+    }, 350);
+
     return () => {
-      interactiveRunnerRef.current?.destroy();
+      window.clearTimeout(timer);
+      runner.detach();
       interactiveRunnerRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Reset pending stdin cleanly whenever the active question changes
@@ -262,6 +278,15 @@ export function IntegratedCWorkspace({
         topicId: question.topicId
       });
       onProgressUpdated?.(updated);
+    }
+
+    // Lazily pre-warm Binaryen only when the opened question actually reads stdin
+    const nextCode = saved?.code ?? question.starterCode;
+    if (interactiveRunnerRef.current && codeLikelyNeedsInteractiveStdin(nextCode)) {
+      const timer = window.setTimeout(() => {
+        interactiveRunnerRef.current?.prewarm(true);
+      }, 250);
+      return () => window.clearTimeout(timer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
@@ -339,11 +364,15 @@ export function IntegratedCWorkspace({
   };
 
   const handleSaveProgress = () => {
+    if (!getActiveStudentProfile().isAuthenticated) {
+      showToast("Sign in or register to save your progress.");
+      return;
+    }
     const next = saveExerciseWorkspaceCode(question.id, {
       code
     });
     onProgressUpdated?.(next);
-    showToast("Code saved.");
+    showToast("Code saved to your student account.");
   };
 
   const handleReset = () => {
@@ -548,18 +577,42 @@ export function IntegratedCWorkspace({
           time: elapsedSec
         });
 
-        if (!stopped && !question.isDemoOnly) {
+        if (!stopped && !question.isDemoOnly && getActiveStudentProfile().isAuthenticated) {
+          const runClean = exitCode === 0 && !runtimeError;
+          const stdoutText = finalizedSession.chunks
+            .filter((c) => c.kind === "stdout")
+            .map((c) => c.text)
+            .join("");
+          const codeWasEdited = code.trim() !== question.starterCode.trim();
+          const hasTests = question.testCases.length > 0;
+          const matchesExpected = hasTests
+            ? question.testCases.some(
+                (tc) =>
+                  outputsMatch(stdoutText, tc.expectedStdout) &&
+                  (tc.stdin.trim() === "" ||
+                    finalizedSession.chunks.some((c) => c.kind === "stdin"))
+              )
+            : codeWasEdited || stdoutText.trim().length > 0;
+
+          const didSolve = runClean && matchesExpected;
+
           const updated = recordExerciseAttempt({
             id: question.id,
             track: question.track,
             title: question.title,
             topic: question.topic,
             difficulty: question.difficulty,
-            passed: false,
+            passed: didSolve,
             unitId: question.unitId,
             topicId: question.topicId
           });
           onProgressUpdated?.(updated);
+
+          if (didSolve) {
+            showToast("Exercise marked as Solved in My Progress!");
+          } else if (runClean && hasTests) {
+            showToast("Ran cleanly! Click Run Tests to verify & mark Solved.");
+          }
         }
       }
     });

@@ -89,13 +89,15 @@ const mapJudge0Response = (
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const POLL_BACKOFF_MS = [250, 400, 550, 750, 900];
+
 const pollJudge0Token = async (
   baseUrl: string,
   token: string,
   providerLabel: string
 ): Promise<CExecutionResult> => {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    await sleep(900);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await sleep(POLL_BACKOFF_MS[Math.min(attempt, POLL_BACKOFF_MS.length - 1)]);
     const res = await fetch(
       `${baseUrl}/submissions/${encodeURIComponent(token)}?base64_encoded=true`,
       { method: "GET" }
@@ -118,6 +120,67 @@ const pollJudge0Token = async (
     provider: providerLabel
   };
 };
+
+/**
+ * Submits up to 12 C test cases in a single Judge0 batch request so grading finishes
+ * in 1 round-trip instead of N separate HTTP calls (and avoids free-tier 429 limits).
+ */
+async function executeCBatch(
+  sourceCode: string,
+  stdins: string[]
+): Promise<CExecutionResult[] | null> {
+  if (stdins.length === 0 || stdins.length > 12) return null;
+
+  const encodedSource = encodeBase64Utf8(sourceCode);
+  const submissions = stdins.map((stdin) => ({
+    language_id: JUDGE0_C_LANGUAGE_ID,
+    source_code: encodedSource,
+    stdin: encodeBase64Utf8(stdin),
+    compiler_options: "-lm -Wall"
+  }));
+
+  const useProxy = shouldTryEdgeProxy();
+  const createUrl = useProxy
+    ? PROXY_EXECUTE_ENDPOINT
+    : `${DEFAULT_JUDGE0_URL}/submissions/batch?base64_encoded=true`;
+
+  try {
+    const createRes = await fetch(createUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ submissions })
+    });
+    if (!createRes.ok) return null;
+
+    const tokenList = (await createRes.json()) as Array<{ token?: string }>;
+    if (!Array.isArray(tokenList) || tokenList.length !== stdins.length) return null;
+    const tokens = tokenList.map((t) => t.token).filter(Boolean) as string[];
+    if (tokens.length !== stdins.length) return null;
+
+    const joined = tokens.join(",");
+    const pollUrl = useProxy
+      ? `${PROXY_EXECUTE_ENDPOINT}?tokens=${encodeURIComponent(joined)}`
+      : `${DEFAULT_JUDGE0_URL}/submissions/batch?tokens=${encodeURIComponent(joined)}&base64_encoded=true&fields=token,status,stdout,stderr,compile_output,message,time,memory`;
+    const providerLabel = useProxy
+      ? "KRE8ECH Sandbox Proxy (Judge0 Batch)"
+      : "Judge0 CE Batch";
+
+    for (let attempt = 0; attempt < 16; attempt++) {
+      await sleep(POLL_BACKOFF_MS[Math.min(attempt, POLL_BACKOFF_MS.length - 1)]);
+      const pollRes = await fetch(pollUrl, { method: "GET" });
+      if (!pollRes.ok) continue;
+      const pollData = (await pollRes.json()) as { submissions?: Judge0RawResponse[] };
+      const items = pollData.submissions;
+      if (!Array.isArray(items) || items.length !== stdins.length) continue;
+      if (items.every((item) => item && item.status && item.status.id > 2)) {
+        return items.map((item) => mapJudge0Response(item, providerLabel));
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Executes C source code inside a secure server-side sandbox (Judge0 CE / Pages Proxy).
@@ -256,7 +319,65 @@ export async function evaluateCTestCases(
     };
   }
 
-  // Run first test case first so any syntax/compilation error is surfaced immediately cleanly
+  // Fast path: submit all test cases in one Judge0 batch call (cuts 2-3 round-trips to 1)
+  if (testCases.length > 1 && testCases.length <= 12) {
+    const batchResults = await executeCBatch(
+      sourceCode,
+      testCases.map((tc) => tc.stdin)
+    );
+    if (batchResults) {
+      const firstBatch = batchResults[0];
+      if (firstBatch.statusId === 6) {
+        const firstTc = testCases[0];
+        return {
+          allPassed: false,
+          compileError: firstBatch.compileOutput || firstBatch.stderr || "Compilation Error",
+          providerError: null,
+          results: [
+            {
+              testCaseId: firstTc.id,
+              label: firstTc.label,
+              stdin: firstTc.stdin,
+              expectedStdout: firstTc.expectedStdout,
+              actualStdout: "",
+              passed: false,
+              statusDescription: firstBatch.statusDescription,
+              compileOutput: firstBatch.compileOutput,
+              stderr: firstBatch.stderr,
+              time: firstBatch.time,
+              isHidden: firstTc.isHidden
+            }
+          ]
+        };
+      }
+
+      const mappedResults: CTestRunResult[] = testCases.map((tc, i) => {
+        const r = batchResults[i];
+        return {
+          testCaseId: tc.id,
+          label: tc.label,
+          stdin: tc.stdin,
+          expectedStdout: tc.expectedStdout,
+          actualStdout: r.stdout,
+          passed: r.success && outputsMatch(r.stdout, tc.expectedStdout),
+          statusDescription: r.statusDescription,
+          compileOutput: r.compileOutput,
+          stderr: r.stderr,
+          time: r.time,
+          isHidden: tc.isHidden
+        };
+      });
+
+      return {
+        allPassed: mappedResults.every((r) => r.passed),
+        compileError: null,
+        providerError: null,
+        results: mappedResults
+      };
+    }
+  }
+
+  // Fallback path: run first test case first so any syntax/compilation error surfaces immediately
   const firstTc = testCases[0];
   const firstRes = await executeCCode(sourceCode, firstTc.stdin);
 

@@ -34,11 +34,20 @@ export function CodeLabSubnav() {
   }>({ isAuthenticated: false, label: "Guest Mode" });
 
   useEffect(() => {
-    const info = getActiveStudentProfile();
-    setProfile({
-      isAuthenticated: info.isAuthenticated,
-      label: info.isAuthenticated && info.student ? info.student.fullName : "Guest Mode"
-    });
+    const syncProfile = () => {
+      const info = getActiveStudentProfile();
+      setProfile({
+        isAuthenticated: info.isAuthenticated,
+        label: info.isAuthenticated && info.student ? info.student.fullName : "Guest Mode"
+      });
+    };
+    syncProfile();
+    window.addEventListener("kre8ech-session-change", syncProfile);
+    window.addEventListener("storage", syncProfile);
+    return () => {
+      window.removeEventListener("kre8ech-session-change", syncProfile);
+      window.removeEventListener("storage", syncProfile);
+    };
   }, [pathname]);
 
   return (

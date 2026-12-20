@@ -49,15 +49,33 @@ export default function CodeLabProgressPage() {
   });
 
   useEffect(() => {
-    const info = getActiveStudentProfile();
-    if (info.isAuthenticated && info.student) {
-      setProfile({
-        isAuthenticated: true,
-        displayName: info.student.fullName,
-        subtitle: `${info.student.email} • ${info.student.schoolCollege}`
-      });
-    }
-    setProgress(getCodeLabProgress());
+    const sync = () => {
+      const info = getActiveStudentProfile();
+      if (info.isAuthenticated && info.student) {
+        setProfile({
+          isAuthenticated: true,
+          displayName: info.student.fullName,
+          subtitle: `${info.student.email} • ${info.student.schoolCollege}`
+        });
+        setProgress(getCodeLabProgress());
+      } else {
+        setProfile({
+          isAuthenticated: false,
+          displayName: "Guest Builder",
+          subtitle: "Sign in or register to save your CodeLab progress and Solved count"
+        });
+        setProgress(null);
+      }
+    };
+    sync();
+    window.addEventListener("kre8ech-session-change", sync);
+    window.addEventListener("kre8ech-codelab-progress-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("kre8ech-session-change", sync);
+      window.removeEventListener("kre8ech-codelab-progress-change", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const completedMap = progress?.completedExercises || {};
@@ -144,6 +162,38 @@ export default function CodeLabProgressPage() {
       <CodeLabSubnav />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+        {!profile.isAuthenticated ? (
+          <div className="bg-[#FAF9F5] rounded-3xl p-8 sm:p-12 border border-gray-200/80 shadow-xs text-center max-w-2xl mx-auto space-y-5">
+            <div className="w-12 h-12 rounded-2xl bg-[#FFF9E8] border border-[#F6C900]/70 flex items-center justify-center mx-auto">
+              <BarChart3 className="w-6 h-6 text-amber-700" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-4xl font-black text-[#202124]">
+                Sign In to Track Your Progress
+              </h1>
+              <p className="text-sm text-gray-600 leading-relaxed max-w-lg mx-auto">
+                Guest practice runs are not saved to My Progress. Register or sign in with your student account so every exercise you run and solve is recorded under your profile.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] text-[#202124] font-extrabold text-xs sm:text-sm shadow-xs"
+              >
+                <span>Register New Account</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-gray-50 border border-gray-200 text-[#202124] font-bold text-xs sm:text-sm"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Student Login</span>
+              </Link>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* Account & Overview Banner */}
         <div className="bg-[#FAF9F5] rounded-3xl p-6 sm:p-8 border border-gray-200/70 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -155,22 +205,10 @@ export default function CodeLabProgressPage() {
               {profile.displayName}&apos;s Coding Progress
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 flex items-center gap-1.5">
-              {profile.isAuthenticated && (
-                <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              )}
+              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{profile.subtitle}</span>
             </p>
           </div>
-
-          {!profile.isAuthenticated && (
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#F6C900] hover:bg-[#E5BA00] text-[#202124] font-extrabold text-xs shadow-xs shrink-0 self-start md:self-auto"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Sign In to Student Profile</span>
-            </Link>
-          )}
         </div>
 
         {/* 4 Key Metrics Cards */}
@@ -181,12 +219,12 @@ export default function CodeLabProgressPage() {
               <Activity className="w-4 h-4 text-gray-400" />
             </div>
             <p className="text-3xl font-black text-[#202124]">{totalAttempted}</p>
-            <p className="text-[11px] text-gray-400">Across C, HTML &amp; CSS tracks</p>
+            <p className="text-[11px] text-gray-400">Across C, Python, C++, HTML &amp; CSS</p>
           </div>
 
           <div className="bg-[#FFF9E8] rounded-3xl p-6 border border-[#F6C900]/60 shadow-[0_4px_20px_rgba(246,201,0,0.08)] space-y-1">
             <div className="flex items-center justify-between text-xs text-amber-900 font-semibold">
-              <span>Exercises Completed</span>
+              <span>Exercises Solved</span>
               <CheckCircle2 className="w-4 h-4 text-amber-700" />
             </div>
               <p className="text-3xl font-black text-[#202124]">
@@ -195,7 +233,7 @@ export default function CodeLabProgressPage() {
                   / {totalExercisesAvailable}
                 </span>
               </p>
-            <p className="text-[11px] text-amber-800">All checkpoints verified</p>
+            <p className="text-[11px] text-amber-800">Saved to your student account</p>
           </div>
 
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-1">
@@ -265,7 +303,7 @@ export default function CodeLabProgressPage() {
           <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-black text-[#202124]">
-                Recently Completed Exercises
+                Solved Exercises ({completedList.length})
               </h2>
               <Link
                 href="/codelab"
@@ -331,6 +369,8 @@ export default function CodeLabProgressPage() {
             )}
           </div>
         </div>
+        </>
+        )}
       </section>
     </div>
   );

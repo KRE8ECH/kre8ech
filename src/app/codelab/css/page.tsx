@@ -23,6 +23,7 @@ import { cssExercises } from "@/data/codelab/cssExercises";
 import { CSSExercise, CodeLabProgress } from "@/types/codelab";
 import {
   clearExerciseSavedCode,
+  getActiveStudentProfile,
   getCodeLabProgress,
   recordExerciseAttempt,
   saveExerciseWorkspaceCode,
@@ -160,20 +161,27 @@ function CSSPracticeWorkspace() {
     const passedCount = evaluated.filter((c) => c.passed).length;
     const allPassed = evaluated.length > 0 && passedCount === evaluated.length;
 
-    const updated = recordExerciseAttempt({
-      id: activeExercise.id,
-      track: "css",
-      title: activeExercise.title,
-      topic: activeExercise.topic,
-      difficulty: activeExercise.difficulty,
-      passed: allPassed,
-      passedTests: passedCount,
-      totalTests: evaluated.length
-    });
+    const isAuth = getActiveStudentProfile().isAuthenticated;
+    const updated = isAuth
+      ? recordExerciseAttempt({
+          id: activeExercise.id,
+          track: "css",
+          title: activeExercise.title,
+          topic: activeExercise.topic,
+          difficulty: activeExercise.difficulty,
+          passed: allPassed,
+          passedTests: passedCount,
+          totalTests: evaluated.length
+        })
+      : getCodeLabProgress();
     setProgress(updated);
 
     if (allPassed) {
-      showToast("All CSS checkpoints verified! Exercise marked Completed.");
+      showToast(
+        isAuth
+          ? "All CSS checkpoints verified! Exercise marked Solved."
+          : "All checkpoints passed! Sign in to save this as Solved."
+      );
     } else {
       showToast(`Preview updated (${passedCount}/${evaluated.length} requirements met).`);
     }
@@ -199,12 +207,16 @@ function CSSPracticeWorkspace() {
   };
 
   const handleSave = () => {
+    if (!getActiveStudentProfile().isAuthenticated) {
+      showToast("Sign in or register to save progress in My Progress.");
+      return;
+    }
     const updated = saveExerciseWorkspaceCode(activeExercise.id, {
       html: htmlCode,
       css: cssCode
     });
     setProgress(updated);
-    showToast("CSS & HTML workspace saved.");
+    showToast("CSS & HTML workspace saved to your student account.");
   };
 
   const completedMap = progress?.completedExercises || {};

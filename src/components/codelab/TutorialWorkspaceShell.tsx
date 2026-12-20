@@ -131,7 +131,16 @@ export function TutorialWorkspaceShell({
   });
 
   useEffect(() => {
-    setProgress(getCodeLabProgress());
+    const sync = () => setProgress(getCodeLabProgress());
+    sync();
+    window.addEventListener("kre8ech-session-change", sync);
+    window.addEventListener("kre8ech-codelab-progress-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("kre8ech-session-change", sync);
+      window.removeEventListener("kre8ech-codelab-progress-change", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [activeTopic.slug, selectedQuestionId]);
 
   useEffect(() => {

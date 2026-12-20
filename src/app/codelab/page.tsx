@@ -28,6 +28,7 @@ import { htmlExercises } from "@/data/codelab/htmlExercises";
 import { cssExercises } from "@/data/codelab/cssExercises";
 import {
   calculateCodingStreak,
+  getActiveStudentProfile,
   getCodeLabProgress,
   getDailyChallengeExercise
 } from "@/lib/codelab/storage";
@@ -41,10 +42,23 @@ import { CodeLabProgress } from "@/types/codelab";
 
 export default function CodeLabLandingPage() {
   const [progress, setProgress] = useState<CodeLabProgress | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const daily = getDailyChallengeExercise();
 
   useEffect(() => {
-    setProgress(getCodeLabProgress());
+    const sync = () => {
+      setIsAuthenticated(getActiveStudentProfile().isAuthenticated);
+      setProgress(getCodeLabProgress());
+    };
+    sync();
+    window.addEventListener("kre8ech-session-change", sync);
+    window.addEventListener("kre8ech-codelab-progress-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("kre8ech-session-change", sync);
+      window.removeEventListener("kre8ech-codelab-progress-change", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const collegeCompletedMap = progress?.collegeCompletedQuestions || {};
@@ -419,7 +433,7 @@ export default function CodeLabLandingPage() {
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60">
-                <p className="text-xs text-amber-900 font-medium">Completed</p>
+                <p className="text-xs text-amber-900 font-medium">Solved</p>
                 <p className="text-2xl font-black text-[#202124] mt-0.5">
                   {totalCompleted}{" "}
                   <span className="text-xs font-semibold text-gray-500">
@@ -443,6 +457,20 @@ export default function CodeLabLandingPage() {
                 </p>
               </div>
             </div>
+
+            {!isAuthenticated && (
+              <div className="p-3.5 rounded-2xl bg-[#FFFDF2] border border-amber-200/80 flex items-center justify-between gap-3 flex-wrap">
+                <p className="text-xs font-semibold text-amber-900">
+                  Register or sign in to save your solved count and progress.
+                </p>
+                <Link
+                  href="/register"
+                  className="text-xs font-black text-[#202124] underline decoration-[#F6C900] decoration-2 underline-offset-2"
+                >
+                  Register Free →
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Recently Practiced Questions */}
